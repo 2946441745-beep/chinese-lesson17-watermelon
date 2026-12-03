@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>AR切西瓜：汉语大侠 - 第17课《你看过京剧没有》</title>
-  <!-- 引入 MediaPipe Hands AI 手部识别库（仅识别手部，忽略人脸） -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
   <style>
     :root {
       --gold: #ffd166;
@@ -73,12 +71,12 @@
       display: none;
       justify-content: space-between;
       align-items: flex-start;
-      z-index: 10;
+      z-index: 15;
       pointer-events: none;
     }
 
     .hud-box {
-      background: rgba(20, 18, 28, 0.8);
+      background: rgba(20, 18, 28, 0.82);
       backdrop-filter: blur(8px);
       border: 2px solid rgba(255, 209, 102, 0.45);
       border-radius: 16px;
@@ -152,7 +150,7 @@
       border-radius: 18px;
       padding: 12px 24px;
       text-align: center;
-      z-index: 9;
+      z-index: 12;
       display: none;
       box-shadow: 0 10px 30px rgba(0,0,0,0.55);
       pointer-events: none;
@@ -196,7 +194,7 @@
       border-radius: 14px;
       padding: 12px 20px;
       text-align: center;
-      z-index: 15;
+      z-index: 18;
       display: none;
       box-shadow: 0 8px 25px rgba(0,0,0,0.6);
       pointer-events: none;
@@ -208,11 +206,12 @@
       inset: 0;
       background: rgba(12, 12, 20, 0.88);
       backdrop-filter: blur(10px);
-      z-index: 20;
+      z-index: 30;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 16px;
+      pointer-events: auto;
     }
 
     .card {
@@ -222,13 +221,13 @@
       width: min(100%, 660px);
       max-height: 92vh;
       overflow-y: auto;
-      padding: 26px 28px;
+      padding: 24px 26px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.7);
       text-align: center;
     }
 
     .title-main {
-      font-size: clamp(26px, 4.5vw, 36px);
+      font-size: clamp(24px, 4.5vw, 36px);
       font-weight: 900;
       margin: 0 0 6px;
       background: linear-gradient(90deg, #ffd166, #ff6b6b, #ffd166);
@@ -382,10 +381,10 @@
     <div class="hud-box">
       <div class="hearts" id="heartsDisplay">❤️❤️❤️</div>
       <div class="hud-controls">
-        <button class="icon-btn" id="toggleCamBtn" title="开关摄像头">📷 AR: 开</button>
-        <button class="icon-btn" id="arConfigBtn" title="调节挥手判定速度">⚙️ 挥手设置</button>
-        <button class="icon-btn" id="soundBtn" title="音效开关">🔊</button>
-        <button class="icon-btn" id="quitBtn" title="返回菜单">🏠</button>
+        <button type="button" class="icon-btn" id="toggleCamBtn" title="开关摄像头">📷 AR: 开</button>
+        <button type="button" class="icon-btn" id="arConfigBtn" title="调节挥手判定速度">⚙️ 挥手设置</button>
+        <button type="button" class="icon-btn" id="soundBtn" title="音效开关">🔊</button>
+        <button type="button" class="icon-btn" id="quitBtn" title="返回菜单">🏠</button>
       </div>
     </div>
   </div>
@@ -451,9 +450,9 @@
         </div>
       </div>
 
-      <button class="start-btn" id="startBtn">⚔️ 拔剑！开始切西瓜</button>
+      <button type="button" class="start-btn" id="startBtn">⚔️ 拔剑！开始切西瓜</button>
       <div style="font-size:12px;color:#aaa;margin-top:10px;line-height:1.5;">
-        提示：AR 模式采用 MediaPipe 手部骨骼识别，<b>只认手、不认脸</b>！伸出食指或手掌快速挥动即可切瓜（也可同时用鼠标/触屏滑动）。
+        提示：AR 模式采用手部骨骼识别，<b>只认手、不认脸</b>！伸出食指或手掌快速挥动即可切瓜；游戏过程中也全程支持用鼠标按住滑动切瓜。
       </div>
     </div>
   </div>
@@ -484,1273 +483,1314 @@
         <div class="mistake-list" id="mistakeList"></div>
       </div>
 
-      <button class="start-btn" id="replayBtn">🔄 再战一局</button>
-      <button class="secondary-btn" id="backMenuBtn">🏠 返回主菜单</button>
+      <button type="button" class="start-btn" id="replayBtn">🔄 再战一局</button>
+      <button type="button" class="secondary-btn" id="backMenuBtn">🏠 返回主菜单</button>
     </div>
   </div>
 
 <script>
-/**
- * ==========================================
- * 1. 第17课《你看过京剧没有》精选完整题库
- * ==========================================
- */
-const QUESTION_BANK = [
-  // --- 拼音与生词 (vocab) ---
-  {
-    type: 'vocab',
-    tag: '🔤 拼音辨析',
-    q: '“杂技”（acrobacia）的正确拼音是？',
-    options: ['zájì', 'zhájì', 'cájì'],
-    answer: 0,
-    exp: '“杂技”读作 zájì（平舌音 z）。例句：我看过一次杂技。'
-  },
-  {
-    type: 'vocab',
-    tag: '🔤 拼音辨析',
-    q: '“脸谱”（maquillaje facial）的拼音是？',
-    options: ['liǎnpǔ', 'niǎnpǔ', 'liǎnbǔ'],
-    answer: 0,
-    exp: '“脸谱”读作 liǎnpǔ，是画在京剧演员脸上的彩色图案。'
-  },
-  {
-    type: 'vocab',
-    tag: '🔤 拼音辨析',
-    q: '“虽然”的正确拼音是？',
-    options: ['suīrán', 'shuīrán', 'suírán'],
-    answer: 0,
-    exp: '“虽然”读作 suīrán（第一声 + 第二声），表示“aunque”。'
-  },
-  {
-    type: 'vocab',
-    tag: '🔤 拼音辨析',
-    q: '“寒假”（vacaciones de invierno）怎么读？',
-    options: ['hánjià', 'hánjiǎ', 'kánjià'],
-    answer: 0,
-    exp: '“寒假”读作 hánjià（注意“假”表示假期时读第四声 jià）。'
-  },
-  {
-    type: 'vocab',
-    tag: '🔤 拼音辨析',
-    q: '“小提琴”（violín）的拼音是？',
-    options: ['xiǎotíqín', 'xiǎodíqín', 'xiǎotíqíng'],
-    answer: 0,
-    exp: '“小提琴”读作 xiǎotíqín，注意是前鼻音 qín。'
-  },
-  {
-    type: 'vocab',
-    tag: '📖 词义连连看',
-    q: '“conmovedor / emotivo” 用中文怎么说？',
-    options: ['感人', '痛苦', '著名'],
-    answer: 0,
-    exp: '感人 (gǎnrén)：conmovedor。例：小说里的爱情故事非常感人。'
-  },
-  {
-    type: 'vocab',
-    tag: '📖 词义连连看',
-    q: '“concierto” 用中文怎么说？',
-    options: ['音乐会', '运动会', '舞会'],
-    answer: 0,
-    exp: '音乐会 (yīnyuèhuì)：concierto。例：我听过两次音乐会。'
-  },
-  {
-    type: 'vocab',
-    tag: '📖 词义连连看',
-    q: '“离开”的意思是（Significado）？',
-    options: ['salir; irse', 'casarse', 'acompañar'],
-    answer: 0,
-    exp: '离开 (líkāi)：salir; irse。例：最后宝玉也离开了家。'
-  },
-  {
-    type: 'vocab',
-    tag: '📖 词义连连看',
-    q: '“愿意”的意思是？',
-    options: ['querer; gustar', 'recordar', 'organizar'],
-    answer: 0,
-    exp: '愿意 (yuànyì)：querer; tener gusto en。例：我很愿意陪你看一次。'
-  },
-  {
-    type: 'vocab',
-    tag: '📖 词义连连看',
-    q: '“好听”（hǎotīng）是什么意思？',
-    options: ['agradable al oído', 'agradable a la vista', 'delicioso'],
-    answer: 0,
-    exp: '“好 + 听”表示 agradable al oído（悦耳）；好看是 vista，好吃是 delicioso。'
-  },
-  {
-    type: 'vocab',
-    tag: '📖 词义连连看',
-    q: '“famoso; bien conocido” 是哪个词？',
-    options: ['著名', '古典', '主角'],
-    answer: 0,
-    exp: '著名 (zhùmíng)：famoso。例：《红楼梦》是中国著名的古典小说。'
-  },
+(function() {
+  'use strict';
 
-  // --- 语法与挖空 (grammar) ---
-  {
-    type: 'grammar',
-    tag: '🧩 句子挖空',
-    q: '你看过一___《红楼梦》这部小说吗？',
-    options: ['遍', '件', '张'],
-    answer: 0,
-    exp: '“遍”强调动作从头到尾完整地进行一次；且“小说”的量词是“部”(一部小说)。'
-  },
-  {
-    type: 'grammar',
-    tag: '🧩 动词搭配',
-    q: '我来中国以后还没___过小提琴。',
-    options: ['拉', '弹', '打'],
-    answer: 0,
-    exp: '拉小提琴 (lā xiǎotíqín)：tocar el violín。“拉”用于弦乐器。'
-  },
-  {
-    type: 'grammar',
-    tag: '🧩 动词搭配',
-    q: '听说有的京剧演员还要___面具，是吗？',
-    options: ['戴', '穿', '拿'],
-    answer: 0,
-    exp: '戴面具 (dài miànjù)：ponerse/llevar máscara。戴帽子、戴眼镜也用“戴”。'
-  },
-  {
-    type: 'grammar',
-    tag: '🧩 句子挖空',
-    q: '来中国以后，我听___两次音乐会。',
-    options: ['过', '了', '着'],
-    answer: 0,
-    exp: '助词“过”放在动词后，表示过去的经历（experiencias pasadas）。'
-  },
-  {
-    type: 'grammar',
-    tag: '🧩 句子挖空',
-    q: '___今天天气不好，可是我女朋友一定要去。',
-    options: ['虽然', '因为', '所以'],
-    answer: 0,
-    exp: '“虽然……，但是/可是……”表示转折关系（aunque..., pero...）。'
-  },
-  {
-    type: 'grammar',
-    tag: '🧩 量词挑战',
-    q: '我非常喜欢这___中国古典小说。',
-    options: ['部', '首', '场'],
-    answer: 0,
-    exp: '“部” (bù) 是电影、小说、文学作品等的专用量词。'
-  },
-  {
-    type: 'grammar',
-    tag: '⚖️ 语法大考验',
-    q: '下面哪句话的语序是【正确】的？',
-    options: ['我看过那部电影', '我看那部电影过', '我过看那部电影'],
-    answer: 0,
-    exp: '助词“过”必须紧跟在动词后面，宾语放在“过”的后面！'
-  },
-  {
-    type: 'grammar',
-    tag: '⚖️ 语法大考验',
-    q: '连动句中，“过”应该放在哪里？',
-    options: ['去西安参观过兵马俑', '去过西安参观兵马俑', '去西安过参观兵马俑'],
-    answer: 0,
-    exp: '表示过去经历的连动句，“过”通常放在第二个动词（参观）后面！'
-  },
-  {
-    type: 'grammar',
-    tag: '⚖️ 语法大考验',
-    q: '宾语是代词（他）时，哪句正确？',
-    options: ['我问过他一次', '我问过一次他', '我一次问过他'],
-    answer: 0,
-    exp: '当宾语是人称代词（他/她/我）时，动量补语（一次）一般放在代词后面。'
-  },
-  {
-    type: 'grammar',
-    tag: '⚖️ 语法大考验',
-    q: '宾语是名词（上海）时，哪句最标准？',
-    options: ['林娜去过两次上海', '林娜去上海过两次', '林娜两次去过上海'],
-    answer: 0,
-    exp: '教材规则：宾语是名词时，动量补语（两次）放在宾语前：V + 过 + 次数 + 宾语。'
-  },
-  {
-    type: 'grammar',
-    tag: '🧩 “是…的”句型',
-    q: '你是___北京学的汉语吗？',
-    options: ['在', '去', '到'],
-    answer: 0,
-    exp: '“是……的”强调地点：我是在北京学的汉语（宾语可放在“的”后面）。'
-  },
-
-  // --- 课文与文化 (culture) ---
-  {
-    type: 'culture',
-    tag: '🎭 课文内容',
-    q: '林娜是在哪儿看的杂技表演？',
-    options: ['新华剧院', '国家大剧院', '天安门'],
-    answer: 0,
-    exp: '课文(一)：林娜在新华剧院看过一次杂技，是学校组织留学生去的。'
-  },
-  {
-    type: 'culture',
-    tag: '🎭 《红楼梦》',
-    q: '《红楼梦》里的男女主角是谁？',
-    options: ['贾宝玉和林黛玉', '梁山伯和祝英台', '宋华和林娜'],
-    answer: 0,
-    exp: '贾宝玉 (Jiǎ Bǎoyù) 和林黛玉 (Lín Dàiyù) 是《红楼梦》的男女主角。'
-  },
-  {
-    type: 'culture',
-    tag: '🎭 文化常识',
-    q: '下面哪部【不是】中国四大名著？',
-    options: ['《梁祝》', '《西游记》', '《水浒传》'],
-    answer: 0,
-    exp: '四大名著：《三国演义》《水浒传》《西游记》《红楼梦》。《梁祝》是民间传说/越剧/小提琴曲。'
-  },
-  {
-    type: 'culture',
-    tag: '🎭 京剧知识',
-    q: '京剧演员画在脸上的彩色妆容叫什么？',
-    options: ['脸谱', '面具', '海报'],
-    answer: 0,
-    exp: '宋华说：“那不是面具，那叫脸谱，是画在演员脸上的。”'
-  },
-  {
-    type: 'culture',
-    tag: '🎭 《梁祝》故事',
-    q: '《梁祝》故事最后，梁山伯和祝英台变成了什么？',
-    options: ['蝴蝶', '小鸟', '花朵'],
-    answer: 0,
-    exp: '最后，梁山伯和祝英台都变成了美丽的蝴蝶（húdié），一起飞走了！'
-  },
-  {
-    type: 'culture',
-    tag: '🎭 戏曲知识',
-    q: '小提琴名曲《梁祝》是根据哪种地方戏曲改编的？',
-    options: ['越剧', '京剧', '评剧'],
-    answer: 0,
-    exp: '1959年，作曲家根据越剧（Ópera Yueju）《梁祝》创作了小提琴协奏曲。'
-  }
-];
-
-/**
- * ==========================================
- * 2. Web Audio API 音效引擎
- * ==========================================
- */
-class SoundFX {
-  constructor() {
-    this.ctx = null;
-    this.enabled = true;
-  }
-  init() {
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      this.ctx = new AudioCtx();
+  /**
+   * ==========================================
+   * 1. 安全读写本地最高分（防止沙盒环境报错）
+   * ==========================================
+   */
+  function getBestScore() {
+    try {
+      return Number(localStorage.getItem('ar_fruit_ch17_best') || 0);
+    } catch (e) {
+      return 0;
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
   }
-  playSwipe() {
-    if (!this.enabled || !this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(520, this.ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(160, this.ctx.currentTime + 0.12);
-    gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
-    osc.connect(gain); gain.connect(this.ctx.destination);
-    osc.start(); osc.stop(this.ctx.currentTime + 0.12);
-  }
-  playCorrect(combo = 1) {
-    if (!this.enabled || !this.ctx) return;
-    const now = this.ctx.currentTime;
-    const base = 440 + Math.min(combo, 6) * 55;
-    [base, base * 1.25, base * 1.5].forEach((freq, idx) => {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.045);
-      gain.gain.setValueAtTime(0.16, now + idx * 0.045);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.22);
-      osc.connect(gain); gain.connect(this.ctx.destination);
-      osc.start(now + idx * 0.045);
-      osc.stop(now + idx * 0.045 + 0.22);
-    });
-  }
-  playWrong() {
-    if (!this.enabled || !this.ctx) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(190, now);
-    osc.frequency.linearRampToValueAtTime(95, now + 0.35);
-    gain.gain.setValueAtTime(0.18, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-    osc.connect(gain); gain.connect(this.ctx.destination);
-    osc.start(now); osc.stop(now + 0.35);
-  }
-  playThrow() {
-    if (!this.enabled || !this.ctx) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(180, now);
-    osc.frequency.exponentialRampToValueAtTime(420, now + 0.16);
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-    osc.connect(gain); gain.connect(this.ctx.destination);
-    osc.start(now); osc.stop(now + 0.16);
-  }
-}
-const sfx = new SoundFX();
-
-/**
- * ==========================================
- * 3. 全局状态与 DOM 引用
- * ==========================================
- */
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const video = document.getElementById('webcam');
-
-let W = window.innerWidth;
-let H = window.innerHeight;
-function resize() {
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resize);
-resize();
-
-let config = {
-  topic: 'all',
-  speed: 'normal',
-  useAR: true,
-  sensitivity: 3 // 1(需大幅挥动) .. 5(轻挥即可)
-};
-
-let state = {
-  running: false,
-  score: 0,
-  combo: 0,
-  maxCombo: 0,
-  lives: 3,
-  correctCount: 0,
-  totalAnswered: 0,
-  questions: [],
-  qIndex: 0,
-  currentQ: null,
-  mistakes: [],
-  phase: 'IDLE',
-  phaseTimer: 0,
-  melons: [],
-  halves: [],
-  particles: [],
-  floatTexts: [],
-  mouseTrail: [],
-  handTrails: [[], []],     // 两只手各自独立的剑气轨迹
-  handPrev: [null, null],   // 上一帧手部位置 {tipX, tipY, palmX, palmY}
-  detectedHands: [],        // 当前帧AI识别到的手部骨骼，用于绘制视觉反馈
-  camStream: null,
-  isPointerDown: false,
-  lastPointer: null,
-  lastSwipeSound: 0
-};
-
-// MediaPipe Hands 状态
-let mpHands = null;
-let mpReady = false;
-let mpBusy = false;
-
-/**
- * ==========================================
- * 4. 菜单交互逻辑
- * ==========================================
- */
-function setupPills(groupId, key) {
-  const group = document.getElementById(groupId);
-  group.querySelectorAll('.pill').forEach(p => {
-    p.addEventListener('click', () => {
-      group.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
-      p.classList.add('active');
-      config[key] = p.dataset.val === 'ar' ? true : (p.dataset.val === 'mouse' ? false : p.dataset.val);
-    });
-  });
-}
-setupPills('topicGroup', 'topic');
-setupPills('speedGroup', 'speed');
-setupPills('arModeGroup', 'useAR');
-
-document.getElementById('highScoreText').textContent = localStorage.getItem('ar_fruit_ch17_best') || 0;
-
-document.getElementById('sensSlider').addEventListener('input', (e) => {
-  config.sensitivity = Number(e.target.value);
-  const labels = ['', '需快速大力挥手', '较快挥手', '标准', '轻挥即可', '极灵敏'];
-  document.getElementById('sensVal').textContent = labels[config.sensitivity];
-});
-
-document.getElementById('arConfigBtn').addEventListener('click', () => {
-  const panel = document.getElementById('ar-settings');
-  panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
-});
-
-document.getElementById('soundBtn').addEventListener('click', (e) => {
-  sfx.enabled = !sfx.enabled;
-  e.target.textContent = sfx.enabled ? '🔊' : '🔇';
-});
-
-document.getElementById('toggleCamBtn').addEventListener('click', async () => {
-  if (state.camStream) {
-    stopCamera();
-  } else {
-    await startCamera();
-  }
-});
-
-document.getElementById('quitBtn').addEventListener('click', () => endGame(true));
-document.getElementById('startBtn').addEventListener('click', startGame);
-document.getElementById('replayBtn').addEventListener('click', startGame);
-document.getElementById('backMenuBtn').addEventListener('click', () => {
-  document.getElementById('endScreen').style.display = 'none';
-  document.getElementById('startScreen').style.display = 'flex';
-  stopCamera();
-});
-
-/**
- * ==========================================
- * 5. MediaPipe Hands 纯手部识别引擎
- * ==========================================
- */
-function setARStatus(text, isError = false) {
-  const pill = document.getElementById('arStatusPill');
-  if (!state.camStream) {
-    pill.style.display = 'none';
-    return;
-  }
-  pill.style.display = 'inline-block';
-  pill.textContent = text;
-  if (isError) {
-    pill.style.color = '#ff8585';
-    pill.style.borderColor = '#ff8585';
-    pill.style.background = 'rgba(255, 89, 94, 0.18)';
-  } else {
-    pill.style.color = '#00f5d4';
-    pill.style.borderColor = 'rgba(0, 245, 212, 0.5)';
-    pill.style.background = 'rgba(0, 245, 212, 0.15)';
-  }
-}
-
-function initMediaPipeHands() {
-  if (mpHands) return;
-  if (typeof Hands === 'undefined') {
-    setARStatus('⚠️ 手势AI库加载失败（请检查网络）', true);
-    return;
+  function saveBestScore(val) {
+    try {
+      localStorage.setItem('ar_fruit_ch17_best', String(val));
+    } catch (e) {
+      // 忽略沙盒权限限制
+    }
   }
 
-  setARStatus('🤖 正在加载手部AI模型...');
-  mpHands = new Hands({
-    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/${file}`
-  });
+  /**
+   * ==========================================
+   * 2. 第17课《你看过京剧没有》精选完整题库
+   * ==========================================
+   */
+  const QUESTION_BANK = [
+    // --- 拼音与生词 (vocab) ---
+    {
+      type: 'vocab',
+      tag: '🔤 拼音辨析',
+      q: '“杂技”（acrobacia）的正确拼音是？',
+      options: ['zájì', 'zhájì', 'cájì'],
+      answer: 0,
+      exp: '“杂技”读作 zájì（平舌音 z）。例句：我看过一次杂技。'
+    },
+    {
+      type: 'vocab',
+      tag: '🔤 拼音辨析',
+      q: '“脸谱”（maquillaje facial）的拼音是？',
+      options: ['liǎnpǔ', 'niǎnpǔ', 'liǎnbǔ'],
+      answer: 0,
+      exp: '“脸谱”读作 liǎnpǔ，是画在京剧演员脸上的彩色图案。'
+    },
+    {
+      type: 'vocab',
+      tag: '🔤 拼音辨析',
+      q: '“虽然”的正确拼音是？',
+      options: ['suīrán', 'shuīrán', 'suírán'],
+      answer: 0,
+      exp: '“虽然”读作 suīrán（第一声 + 第二声），表示“aunque”。'
+    },
+    {
+      type: 'vocab',
+      tag: '🔤 拼音辨析',
+      q: '“寒假”（vacaciones de invierno）怎么读？',
+      options: ['hánjià', 'hánjiǎ', 'kánjià'],
+      answer: 0,
+      exp: '“寒假”读作 hánjià（注意“假”表示假期时读第四声 jià）。'
+    },
+    {
+      type: 'vocab',
+      tag: '🔤 拼音辨析',
+      q: '“小提琴”（violín）的拼音是？',
+      options: ['xiǎotíqín', 'xiǎodíqín', 'xiǎotíqíng'],
+      answer: 0,
+      exp: '“小提琴”读作 xiǎotíqín，注意是前鼻音 qín。'
+    },
+    {
+      type: 'vocab',
+      tag: '📖 词义连连看',
+      q: '“conmovedor / emotivo” 用中文怎么说？',
+      options: ['感人', '痛苦', '著名'],
+      answer: 0,
+      exp: '感人 (gǎnrén)：conmovedor。例：小说里的爱情故事非常感人。'
+    },
+    {
+      type: 'vocab',
+      tag: '📖 词义连连看',
+      q: '“concierto” 用中文怎么说？',
+      options: ['音乐会', '运动会', '舞会'],
+      answer: 0,
+      exp: '音乐会 (yīnyuèhuì)：concierto。例：我听过两次音乐会。'
+    },
+    {
+      type: 'vocab',
+      tag: '📖 词义连连看',
+      q: '“离开”的意思是（Significado）？',
+      options: ['salir; irse', 'casarse', 'acompañar'],
+      answer: 0,
+      exp: '离开 (líkāi)：salir; irse。例：最后宝玉也离开了家。'
+    },
+    {
+      type: 'vocab',
+      tag: '📖 词义连连看',
+      q: '“愿意”的意思是？',
+      options: ['querer; gustar', 'recordar', 'organizar'],
+      answer: 0,
+      exp: '愿意 (yuànyì)：querer; tener gusto en。例：我很愿意陪你看一次。'
+    },
+    {
+      type: 'vocab',
+      tag: '📖 词义连连看',
+      q: '“好听”（hǎotīng）是什么意思？',
+      options: ['agradable al oído', 'agradable a la vista', 'delicioso'],
+      answer: 0,
+      exp: '“好 + 听”表示 agradable al oído（悦耳）；好看是 vista，好吃是 delicioso。'
+    },
+    {
+      type: 'vocab',
+      tag: '📖 词义连连看',
+      q: '“famoso; bien conocido” 是哪个词？',
+      options: ['著名', '古典', '主角'],
+      answer: 0,
+      exp: '著名 (zhùmíng)：famoso。例：《红楼梦》是中国著名的古典小说。'
+    },
 
-  mpHands.setOptions({
-    maxNumHands: 2,
-    modelComplexity: 1,
-    minDetectionConfidence: 0.65,
-    minTrackingConfidence: 0.60
-  });
+    // --- 语法与挖空 (grammar) ---
+    {
+      type: 'grammar',
+      tag: '🧩 句子挖空',
+      q: '你看过一___《红楼梦》这部小说吗？',
+      options: ['遍', '件', '张'],
+      answer: 0,
+      exp: '“遍”强调动作从头到尾完整地进行一次；且“小说”的量词是“部”(一部小说)。'
+    },
+    {
+      type: 'grammar',
+      tag: '🧩 动词搭配',
+      q: '我来中国以后还没___过小提琴。',
+      options: ['拉', '弹', '打'],
+      answer: 0,
+      exp: '拉小提琴 (lā xiǎotíqín)：tocar el violín。“拉”用于弦乐器。'
+    },
+    {
+      type: 'grammar',
+      tag: '🧩 动词搭配',
+      q: '听说有的京剧演员还要___面具，是吗？',
+      options: ['戴', '穿', '拿'],
+      answer: 0,
+      exp: '戴面具 (dài miànjù)：ponerse/llevar máscara。戴帽子、戴眼镜也用“戴”。'
+    },
+    {
+      type: 'grammar',
+      tag: '🧩 句子挖空',
+      q: '来中国以后，我听___两次音乐会。',
+      options: ['过', '了', '着'],
+      answer: 0,
+      exp: '助词“过”放在动词后，表示过去的经历（experiencias pasadas）。'
+    },
+    {
+      type: 'grammar',
+      tag: '🧩 句子挖空',
+      q: '___今天天气不好，可是我女朋友一定要去。',
+      options: ['虽然', '因为', '所以'],
+      answer: 0,
+      exp: '“虽然……，但是/可是……”表示转折关系（aunque..., pero...）。'
+    },
+    {
+      type: 'grammar',
+      tag: '🧩 量词挑战',
+      q: '我非常喜欢这___中国古典小说。',
+      options: ['部', '首', '场'],
+      answer: 0,
+      exp: '“部” (bù) 是电影、小说、文学作品等的专用量词。'
+    },
+    {
+      type: 'grammar',
+      tag: '⚖️ 语法大考验',
+      q: '下面哪句话的语序是【正确】的？',
+      options: ['我看过那部电影', '我看那部电影过', '我过看那部电影'],
+      answer: 0,
+      exp: '助词“过”必须紧跟在动词后面，宾语放在“过”的后面！'
+    },
+    {
+      type: 'grammar',
+      tag: '⚖️ 语法大考验',
+      q: '连动句中，“过”应该放在哪里？',
+      options: ['去西安参观过兵马俑', '去过西安参观兵马俑', '去西安过参观兵马俑'],
+      answer: 0,
+      exp: '表示过去经历的连动句，“过”通常放在第二个动词（参观）后面！'
+    },
+    {
+      type: 'grammar',
+      tag: '⚖️ 语法大考验',
+      q: '宾语是代词（他）时，哪句正确？',
+      options: ['我问过他一次', '我问过一次他', '我一次问过他'],
+      answer: 0,
+      exp: '当宾语是人称代词（他/她/我）时，动量补语（一次）一般放在代词后面。'
+    },
+    {
+      type: 'grammar',
+      tag: '⚖️ 语法大考验',
+      q: '宾语是名词（上海）时，哪句最标准？',
+      options: ['林娜去过两次上海', '林娜去上海过两次', '林娜两次去过上海'],
+      answer: 0,
+      exp: '教材规则：宾语是名词时，动量补语（两次）放在宾语前：V + 过 + 次数 + 宾语。'
+    },
+    {
+      type: 'grammar',
+      tag: '🧩 “是…的”句型',
+      q: '你是___北京学的汉语吗？',
+      options: ['在', '去', '到'],
+      answer: 0,
+      exp: '“是……的”强调地点：我是在北京学的汉语（宾语可放在“的”后面）。'
+    },
 
-  mpHands.onResults(onHandResults);
-  mpReady = true;
-}
+    // --- 课文与文化 (culture) ---
+    {
+      type: 'culture',
+      tag: '🎭 课文内容',
+      q: '林娜是在哪儿看的杂技表演？',
+      options: ['新华剧院', '国家大剧院', '天安门'],
+      answer: 0,
+      exp: '课文(一)：林娜在新华剧院看过一次杂技，是学校组织留学生去的。'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 《红楼梦》',
+      q: '《红楼梦》里的男女主角是谁？',
+      options: ['贾宝玉和林黛玉', '梁山伯和祝英台', '宋华和林娜'],
+      answer: 0,
+      exp: '贾宝玉 (Jiǎ Bǎoyù) 和林黛玉 (Lín Dàiyù) 是《红楼梦》的男女主角。'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 文化常识',
+      q: '下面哪部【不是】中国四大名著？',
+      options: ['《梁祝》', '《西游记》', '《水浒传》'],
+      answer: 0,
+      exp: '四大名著：《三国演义》《水浒传》《西游记》《红楼梦》。《梁祝》是民间传说/越剧/小提琴曲。'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 京剧知识',
+      q: '京剧演员画在脸上的彩色妆容叫什么？',
+      options: ['脸谱', '面具', '海报'],
+      answer: 0,
+      exp: '宋华说：“那不是面具，那叫脸谱，是画在演员脸上的。”'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 《梁祝》故事',
+      q: '《梁祝》故事最后，梁山伯和祝英台变成了什么？',
+      options: ['蝴蝶', '小鸟', '花朵'],
+      answer: 0,
+      exp: '最后，梁山伯和祝英台都变成了美丽的蝴蝶（húdié），一起飞走了！'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 戏曲知识',
+      q: '小提琴名曲《梁祝》是根据哪种地方戏曲改编的？',
+      options: ['越剧', '京剧', '评剧'],
+      answer: 0,
+      exp: '1959年，作曲家根据越剧（Ópera Yueju）《梁祝》创作了小提琴协奏曲。'
+    }
+  ];
 
-// 将视频归一化坐标转换为考虑 object-fit: cover 和镜像翻转后的屏幕坐标
-function mapLandmarkToScreen(lm) {
-  const vw = video.videoWidth || 1280;
-  const vh = video.videoHeight || 720;
-  const scale = Math.max(W / vw, H / vh);
-  const rw = vw * scale;
-  const rh = vh * scale;
-  const ox = (rw - W) / 2;
-  const oy = (rh - H) / 2;
+  /**
+   * ==========================================
+   * 3. Web Audio API 音效引擎
+   * ==========================================
+   */
+  class SoundFX {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+    init() {
+      try {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      } catch (e) {}
+    }
+    playSwipe() {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(160, this.ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.12);
+      } catch (e) {}
+    }
+    playCorrect(combo = 1) {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const base = 440 + Math.min(combo, 6) * 55;
+        [base, base * 1.25, base * 1.5].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+          gain.gain.setValueAtTime(0.16, now + idx * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.22);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + idx * 0.045 + 0.22);
+        });
+      } catch (e) {}
+    }
+    playWrong() {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.35);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.35);
+      } catch (e) {}
+    }
+    playThrow() {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.16);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.16);
+      } catch (e) {}
+    }
+  }
+  const sfx = new SoundFX();
 
-  const px = lm.x * rw - ox;
-  const py = lm.y * rh - oy;
-  return {
-    x: W - px, // 镜像翻转对齐 <video style="transform: scaleX(-1)">
-    y: py
+  /**
+   * ==========================================
+   * 4. 全局状态与画布
+   * ==========================================
+   */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const video = document.getElementById('webcam');
+
+  let W = window.innerWidth;
+  let H = window.innerHeight;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const config = {
+    topic: 'all',
+    speed: 'normal',
+    useAR: true,
+    sensitivity: 3
   };
-}
 
-function onHandResults(results) {
-  mpBusy = false;
-  if (!state.camStream || !state.running) return;
-  setARStatus('✋ 手部AI已就绪（忽略人脸）');
+  const state = {
+    running: false,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    lives: 3,
+    correctCount: 0,
+    totalAnswered: 0,
+    questions: [],
+    qIndex: 0,
+    currentQ: null,
+    mistakes: [],
+    phase: 'IDLE',
+    phaseTimer: 0,
+    melons: [],
+    halves: [],
+    particles: [],
+    floatTexts: [],
+    mouseTrail: [],
+    handTrails: [[], []],
+    handPrev: [null, null],
+    detectedHands: [],
+    camStream: null,
+    isPointerDown: false,
+    lastPointer: null,
+    lastSwipeSound: 0
+  };
 
-  state.detectedHands = [];
-  const landmarksList = results.multiHandLandmarks || [];
+  let mpHands = null;
+  let mpReady = false;
+  let mpBusy = false;
+  let mpBaseUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915';
+  let scriptLoadPromise = null;
 
-  // 灵敏度 -> 最小触发挥动距离（像素/帧）：静止的手不会触发切瓜！
-  const minSwipeMap = [0, 34, 24, 15, 9, 4];
-  const minSwipeDist = minSwipeMap[config.sensitivity] || 15;
+  /**
+   * ==========================================
+   * 5. 菜单与按钮事件绑定
+   * ==========================================
+   */
+  function setupPills(groupId, key) {
+    const group = document.getElementById(groupId);
+    group.querySelectorAll('.pill').forEach(p => {
+      p.addEventListener('click', () => {
+        group.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        config[key] = p.dataset.val === 'ar' ? true : (p.dataset.val === 'mouse' ? false : p.dataset.val);
+      });
+    });
+  }
+  setupPills('topicGroup', 'topic');
+  setupPills('speedGroup', 'speed');
+  setupPills('arModeGroup', 'useAR');
 
-  for (let i = 0; i < 2; i++) {
-    if (i < landmarksList.length) {
-      const lms = landmarksList[i];
-      const screenPts = lms.map(mapLandmarkToScreen);
+  document.getElementById('highScoreText').textContent = getBestScore();
 
-      // 8 = 食指指尖 (剑尖), 9 = 掌心中心
-      const tip = screenPts[8];
-      const palm = screenPts[9];
-      const prev = state.handPrev[i];
+  document.getElementById('sensSlider').addEventListener('input', (e) => {
+    config.sensitivity = Number(e.target.value);
+    const labels = ['', '需快速大力挥手', '较快挥手', '标准', '轻挥即可', '极灵敏'];
+    document.getElementById('sensVal').textContent = labels[config.sensitivity];
+  });
 
-      let slashing = false;
-      if (prev) {
-        const tipDist = Math.hypot(tip.x - prev.tipX, tip.y - prev.tipY);
-        const palmDist = Math.hypot(palm.x - prev.palmX, palm.y - prev.palmY);
-        const moveDist = Math.max(tipDist, palmDist);
+  document.getElementById('arConfigBtn').addEventListener('click', () => {
+    const panel = document.getElementById('ar-settings');
+    panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+  });
 
-        if (moveDist >= minSwipeDist) {
-          slashing = true;
-          addTrailPoint(state.handTrails[i], tip.x, tip.y, true);
+  document.getElementById('soundBtn').addEventListener('click', (e) => {
+    sfx.enabled = !sfx.enabled;
+    e.target.textContent = sfx.enabled ? '🔊' : '🔇';
+  });
 
-          // 用线段碰撞检测高速挥手（食指尖 + 掌心双重判定，手掌横扫也能切！）
-          if (state.phase === 'FLYING') {
-            checkSegmentHit(prev.tipX, prev.tipY, tip.x, tip.y) ||
-            checkSegmentHit(prev.palmX, prev.palmY, palm.x, palm.y);
-          }
+  document.getElementById('toggleCamBtn').addEventListener('click', async () => {
+    if (state.camStream) {
+      stopCamera();
+    } else {
+      await startCamera();
+    }
+  });
+
+  document.getElementById('quitBtn').addEventListener('click', () => endGame(true));
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('replayBtn').addEventListener('click', startGame);
+  document.getElementById('backMenuBtn').addEventListener('click', () => {
+    document.getElementById('endScreen').style.display = 'none';
+    document.getElementById('startScreen').style.display = 'flex';
+    stopCamera();
+  });
+
+  /**
+   * ==========================================
+   * 6. 动态加载手部 AI（不阻塞页面，带双源回退）
+   * ==========================================
+   */
+  function setARStatus(text, isError = false) {
+    const pill = document.getElementById('arStatusPill');
+    if (!state.camStream) {
+      pill.style.display = 'none';
+      return;
+    }
+    pill.style.display = 'inline-block';
+    pill.textContent = text;
+    if (isError) {
+      pill.style.color = '#ff8585';
+      pill.style.borderColor = '#ff8585';
+      pill.style.background = 'rgba(255, 89, 94, 0.18)';
+    } else {
+      pill.style.color = '#00f5d4';
+      pill.style.borderColor = 'rgba(0, 245, 212, 0.5)';
+      pill.style.background = 'rgba(0, 245, 212, 0.15)';
+    }
+  }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.onload = () => resolve(true);
+      s.onerror = () => reject(new Error('Load failed: ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureHandsLoaded() {
+    if (typeof window.Hands !== 'undefined') return true;
+    if (scriptLoadPromise) return scriptLoadPromise;
+
+    scriptLoadPromise = (async () => {
+      try {
+        mpBaseUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915';
+        await loadScript(`${mpBaseUrl}/hands.js`);
+        return true;
+      } catch (e1) {
+        try {
+          mpBaseUrl = 'https://unpkg.com/@mediapipe/hands@0.4.1646424915';
+          await loadScript(`${mpBaseUrl}/hands.js`);
+          return true;
+        } catch (e2) {
+          return false;
         }
       }
+    })();
+    return scriptLoadPromise;
+  }
 
-      state.handPrev[i] = { tipX: tip.x, tipY: tip.y, palmX: palm.x, palm.y: palm.y };
-      state.detectedHands.push({ points: screenPts, tip, palm, slashing });
-    } else {
-      state.handPrev[i] = null;
+  async function initMediaPipeHands() {
+    if (mpHands) return;
+    setARStatus('🤖 正在加载手部AI模型...');
+    const ok = await ensureHandsLoaded();
+    if (!ok || typeof window.Hands === 'undefined') {
+      setARStatus('⚠️ 手势AI加载失败（可用鼠标/触屏）', true);
+      return;
+    }
+    try {
+      mpHands = new window.Hands({
+        locateFile: (file) => `${mpBaseUrl}/${file}`
+      });
+      mpHands.setOptions({
+        maxNumHands: 2,
+        modelComplexity: 1,
+        minDetectionConfidence: 0.65,
+        minTrackingConfidence: 0.60
+      });
+      mpHands.onResults(onHandResults);
+      mpReady = true;
+    } catch (err) {
+      setARStatus('⚠️ 手势AI初始化失败（可用鼠标/触屏）', true);
     }
   }
-}
 
-async function processHandFrame() {
-  if (!state.camStream || !mpHands || !mpReady || mpBusy || video.readyState < 2) return;
-  mpBusy = true;
-  try {
-    await mpHands.send({ image: video });
-  } catch (e) {
-    mpBusy = false;
-    console.warn('Hand tracking error:', e);
-    setARStatus('⚠️ 手部AI运行异常，请使用鼠标/触屏', true);
+  function mapLandmarkToScreen(lm) {
+    const vw = video.videoWidth || 1280;
+    const vh = video.videoHeight || 720;
+    const scale = Math.max(W / vw, H / vh);
+    const rw = vw * scale;
+    const rh = vh * scale;
+    const ox = (rw - W) / 2;
+    const oy = (rh - H) / 2;
+
+    const px = lm.x * rw - ox;
+    const py = lm.y * rh - oy;
+    return { x: W - px, y: py };
   }
-}
 
-async function startCamera() {
-  const btn = document.getElementById('toggleCamBtn');
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-      audio: false
-    });
-    state.camStream = stream;
-    video.srcObject = stream;
-    video.style.display = 'block';
-    await video.play();
-    btn.textContent = '📷 AR: 开';
-    initMediaPipeHands();
-    return true;
-  } catch (err) {
-    console.warn('摄像头打开失败，自动切换为舞台模式:', err);
+  function onHandResults(results) {
+    mpBusy = false;
+    if (!state.camStream || !state.running) return;
+    setARStatus('✋ 手部AI已就绪（忽略人脸）');
+
+    state.detectedHands = [];
+    const landmarksList = results.multiHandLandmarks || [];
+    const minSwipeMap = [0, 34, 24, 15, 9, 4];
+    const minSwipeDist = minSwipeMap[config.sensitivity] || 15;
+
+    for (let i = 0; i < 2; i++) {
+      if (i < landmarksList.length) {
+        const lms = landmarksList[i];
+        const screenPts = lms.map(mapLandmarkToScreen);
+        const tip = screenPts[8];
+        const palm = screenPts[9];
+        const prev = state.handPrev[i];
+
+        let slashing = false;
+        if (prev) {
+          const tipDist = Math.hypot(tip.x - prev.tipX, tip.y - prev.tipY);
+          const palmDist = Math.hypot(palm.x - prev.palmX, palm.y - prev.palmY);
+          if (Math.max(tipDist, palmDist) >= minSwipeDist) {
+            slashing = true;
+            addTrailPoint(state.handTrails[i], tip.x, tip.y, true);
+            if (state.phase === 'FLYING') {
+              checkSegmentHit(prev.tipX, prev.tipY, tip.x, tip.y) ||
+              checkSegmentHit(prev.palmX, prev.palmY, palm.x, palm.y);
+            }
+          }
+        }
+        state.handPrev[i] = { tipX: tip.x, tipY: tip.y, palmX: palm.x, palmY: palm.y };
+        state.detectedHands.push({ points: screenPts, tip, palm, slashing });
+      } else {
+        state.handPrev[i] = null;
+      }
+    }
+  }
+
+  async function processHandFrame() {
+    if (!state.camStream || !mpHands || !mpReady || mpBusy || video.readyState < 2) return;
+    mpBusy = true;
+    try {
+      await mpHands.send({ image: video });
+    } catch (e) {
+      mpBusy = false;
+    }
+  }
+
+  async function startCamera() {
+    const btn = document.getElementById('toggleCamBtn');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      btn.textContent = '📷 浏览器不支持';
+      return false;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      state.camStream = stream;
+      video.srcObject = stream;
+      video.style.display = 'block';
+      await video.play();
+      btn.textContent = '📷 AR: 开';
+      initMediaPipeHands();
+      return true;
+    } catch (err) {
+      video.style.display = 'none';
+      state.camStream = null;
+      btn.textContent = '📷 AR: 无权限';
+      setARStatus('', false);
+      return false;
+    }
+  }
+
+  function stopCamera() {
+    if (state.camStream) {
+      state.camStream.getTracks().forEach(t => t.stop());
+      state.camStream = null;
+    }
+    video.srcObject = null;
     video.style.display = 'none';
-    state.camStream = null;
-    btn.textContent = '📷 AR: 无权限';
+    state.detectedHands = [];
+    state.handPrev = [null, null];
+    document.getElementById('toggleCamBtn').textContent = '📷 AR: 关';
     setARStatus('', false);
+  }
+
+  /**
+   * ==========================================
+   * 7. 碰撞检测与鼠标/触屏控制
+   * ==========================================
+   */
+  function addTrailPoint(trailArr, x, y, fromAR = false) {
+    const last = trailArr[trailArr.length - 1];
+    if (last) {
+      const dist = Math.hypot(x - last.x, y - last.y);
+      if (dist < 4) return;
+      if (dist > 45 && Date.now() - state.lastSwipeSound > 160) {
+        sfx.playSwipe();
+        state.lastSwipeSound = Date.now();
+      }
+    }
+    trailArr.push({ x, y, life: 1.0, fromAR });
+    if (trailArr.length > 16) trailArr.shift();
+  }
+
+  function segmentIntersectsMelon(x1, y1, x2, y2, m) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 14));
+    const halfW = (m.boxW || m.r * 2) / 2 + 12;
+    const halfH = (m.boxH || m.r * 2) / 2 + 12;
+
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const px = x1 + (x2 - x1) * t;
+      const py = y1 + (y2 - y1) * t;
+      const dx = px - m.x;
+      const dy = py - m.y;
+      if (dx * dx + dy * dy <= (m.r + 12) * (m.r + 12) ||
+          (Math.abs(dx) <= halfW && Math.abs(dy) <= halfH)) {
+        return true;
+      }
+    }
     return false;
   }
-}
 
-function stopCamera() {
-  if (state.camStream) {
-    state.camStream.getTracks().forEach(t => t.stop());
-    state.camStream = null;
-  }
-  video.srcObject = null;
-  video.style.display = 'none';
-  state.detectedHands = [];
-  state.handPrev = [null, null];
-  document.getElementById('toggleCamBtn').textContent = '📷 AR: 关';
-  setARStatus('', false);
-}
-
-/**
- * ==========================================
- * 6. 碰撞检测与鼠标/触屏兼容
- * ==========================================
- */
-function addTrailPoint(trailArr, x, y, fromAR = false) {
-  const last = trailArr[trailArr.length - 1];
-  if (last) {
-    const dist = Math.hypot(x - last.x, y - last.y);
-    if (dist < 4) return;
-    if (dist > 45 && Date.now() - state.lastSwipeSound > 160) {
-      sfx.playSwipe();
-      state.lastSwipeSound = Date.now();
+  function checkSegmentHit(x1, y1, x2, y2) {
+    if (!state.running || state.phase !== 'FLYING') return false;
+    for (let m of state.melons) {
+      if (m.sliced || m.spawnGuard > 0) continue;
+      if (segmentIntersectsMelon(x1, y1, x2, y2, m)) {
+        sliceMelon(m);
+        return true;
+      }
     }
-  }
-  trailArr.push({ x, y, life: 1.0, fromAR });
-  if (trailArr.length > 16) trailArr.shift();
-}
-
-// 线段与西瓜（含单行大字铭牌）的碰撞检测
-function segmentIntersectsMelon(x1, y1, x2, y2, m) {
-  const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 14));
-  const halfW = (m.boxW || m.r * 2) / 2 + 10;
-  const halfH = (m.boxH || m.r * 2) / 2 + 10;
-
-  for (let s = 0; s <= steps; s++) {
-    const t = s / steps;
-    const px = x1 + (x2 - x1) * t;
-    const py = y1 + (y2 - y1) * t;
-    const dx = px - m.x;
-    const dy = py - m.y;
-
-    // 命中西瓜圆体 OR 命中单行文字铭牌框
-    if (dx * dx + dy * dy <= (m.r + 10) * (m.r + 10) ||
-        (Math.abs(dx) <= halfW && Math.abs(dy) <= halfH)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function checkSegmentHit(x1, y1, x2, y2) {
-  if (!state.running || state.phase !== 'FLYING') return false;
-  for (let m of state.melons) {
-    if (m.sliced || m.spawnGuard > 0) continue;
-    if (segmentIntersectsMelon(x1, y1, x2, y2, m)) {
-      sliceMelon(m);
-      return true;
-    }
-  }
-  return false;
-}
-
-canvas.addEventListener('pointerdown', (e) => {
-  sfx.init();
-  state.isPointerDown = true;
-  state.lastPointer = { x: e.clientX, y: e.clientY };
-  addTrailPoint(state.mouseTrail, e.clientX, e.clientY, false);
-  checkSegmentHit(e.clientX, e.clientY, e.clientX, e.clientY);
-});
-
-canvas.addEventListener('pointermove', (e) => {
-  if (!state.isPointerDown) return;
-  const prev = state.lastPointer || { x: e.clientX, y: e.clientY };
-  addTrailPoint(state.mouseTrail, e.clientX, e.clientY, false);
-  checkSegmentHit(prev.x, prev.y, e.clientX, e.clientY);
-  state.lastPointer = { x: e.clientX, y: e.clientY };
-});
-
-window.addEventListener('pointerup', () => {
-  state.isPointerDown = false;
-  state.lastPointer = null;
-});
-
-/**
- * ==========================================
- * 7. 游戏流程控制
- * ==========================================
- */
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-async function startGame() {
-  sfx.init();
-  document.getElementById('startScreen').style.display = 'none';
-  document.getElementById('endScreen').style.display = 'none';
-  document.getElementById('hud').style.display = 'flex';
-  document.getElementById('question-banner').style.display = 'block';
-  document.getElementById('ar-settings').style.display = 'none';
-
-  if (config.useAR) {
-    await startCamera();
-  } else {
-    stopCamera();
+    return false;
   }
 
-  let pool = QUESTION_BANK;
-  if (config.topic !== 'all') {
-    pool = QUESTION_BANK.filter(q => q.type === config.topic);
-  }
-  const selected = shuffle(pool).slice(0, 12);
-
-  state.running = true;
-  state.score = 0;
-  state.combo = 0;
-  state.maxCombo = 0;
-  state.lives = 3;
-  state.correctCount = 0;
-  state.totalAnswered = 0;
-  state.questions = selected;
-  state.qIndex = 0;
-  state.mistakes = [];
-  state.melons = [];
-  state.halves = [];
-  state.particles = [];
-  state.floatTexts = [];
-  state.mouseTrail = [];
-  state.handTrails = [[], []];
-  state.handPrev = [null, null];
-
-  updateHUD();
-  loadNextQuestion();
-  requestAnimationFrame(loop);
-}
-
-function loadNextQuestion() {
-  if (state.qIndex >= state.questions.length || state.lives <= 0) {
-    endGame(false);
-    return;
-  }
-
-  const q = state.questions[state.qIndex];
-  state.currentQ = q;
-  state.phase = 'PRE_LAUNCH';
-  state.phaseTimer = 50;
-  state.melons = [];
-
-  document.getElementById('qCategory').textContent = q.tag;
-  document.getElementById('qText').textContent = q.q;
-  document.getElementById('qHint').textContent = '准备读题，西瓜即将发射！';
-  document.getElementById('feedback-toast').style.display = 'none';
-  updateHUD();
-}
-
-function launchMelons() {
-  const q = state.currentQ;
-  state.phase = 'FLYING';
-  document.getElementById('qHint').textContent = config.useAR
-    ? '✋ 挥手切开正确答案的西瓜！'
-    : '⚔️ 切开正确答案的西瓜！';
-  sfx.playThrow();
-
-  const indexedOpts = q.options.map((text, idx) => ({
-    text,
-    isCorrect: idx === q.answer
-  }));
-  const shuffledOpts = shuffle(indexedOpts);
-  const isGoldenRound = Math.random() < 0.22;
-
-  const speedMap = {
-    slow:   { grav: 0.14, peakBase: 0.34 },
-    normal: { grav: 0.21, peakBase: 0.29 },
-    fast:   { grav: 0.30, peakBase: 0.25 }
-  };
-  const sp = speedMap[config.speed];
-
-  // 左右中三个安全区域 + 高度小幅错开，防止超长单行文字彼此重叠
-  const slots = [0.19, 0.50, 0.81];
-  const peakOffsets = [0.02, -0.04, 0.04];
-  const r = Math.max(52, Math.min(72, W * 0.068));
-
-  shuffledOpts.forEach((opt, i) => {
-    const startX = W * slots[i] + (Math.random() - 0.5) * (W * 0.03);
-    const startY = H + r + 25 + i * 22;
-    const targetPeakY = H * (sp.peakBase + peakOffsets[i]);
-    const riseDist = startY - targetPeakY;
-    const vy = -Math.sqrt(2 * sp.grav * riseDist);
-    const vx = (W * slots[i] - startX) * 0.01;
-
-    state.melons.push({
-      x: startX,
-      y: startY,
-      vx,
-      vy,
-      grav: sp.grav,
-      r,
-      boxW: r * 2,
-      boxH: 54,
-      rot: (Math.random() - 0.5) * 0.25,
-      vRot: (Math.random() - 0.5) * 0.022,
-      text: opt.text,
-      isCorrect: opt.isCorrect,
-      golden: isGoldenRound && opt.isCorrect,
-      sliced: false,
-      spawnGuard: 20
-    });
-  });
-}
-
-function sliceMelon(melon) {
-  melon.sliced = true;
-  state.phase = 'ROUND_END';
-  state.totalAnswered++;
-
-  for (let dir of [-1, 1]) {
-    state.halves.push({
-      x: melon.x + dir * 12,
-      y: melon.y,
-      vx: melon.vx + dir * (3 + Math.random() * 2),
-      vy: melon.vy - 2,
-      grav: 0.35,
-      r: melon.r,
-      rot: melon.rot,
-      vRot: dir * 0.08,
-      side: dir,
-      golden: melon.golden,
-      alpha: 1
-    });
-  }
-
-  state.melons.forEach(m => {
-    if (!m.sliced) {
-      m.vy = Math.max(m.vy, 3);
-      m.grav = 0.45;
-    }
+  canvas.addEventListener('pointerdown', (e) => {
+    sfx.init();
+    state.isPointerDown = true;
+    state.lastPointer = { x: e.clientX, y: e.clientY };
+    addTrailPoint(state.mouseTrail, e.clientX, e.clientY, false);
+    checkSegmentHit(e.clientX, e.clientY, e.clientX, e.clientY);
   });
 
-  if (melon.isCorrect) {
-    state.correctCount++;
-    state.combo++;
-    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+  canvas.addEventListener('pointermove', (e) => {
+    if (!state.isPointerDown) return;
+    const prev = state.lastPointer || { x: e.clientX, y: e.clientY };
+    addTrailPoint(state.mouseTrail, e.clientX, e.clientY, false);
+    checkSegmentHit(prev.x, prev.y, e.clientX, e.clientY);
+    state.lastPointer = { x: e.clientX, y: e.clientY };
+  });
 
-    const basePts = melon.golden ? 200 : 100;
-    const comboBonus = (state.combo - 1) * 25;
-    const gained = basePts + comboBonus;
-    state.score += gained;
+  window.addEventListener('pointerup', () => {
+    state.isPointerDown = false;
+    state.lastPointer = null;
+  });
 
-    sfx.playCorrect(state.combo);
-    spawnSplash(melon.x, melon.y, melon.golden ? '#ffd166' : '#ff4d5a', 28);
+  /**
+   * ==========================================
+   * 8. 游戏流程控制
+   * ==========================================
+   */
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
 
-    const label = melon.golden ? `🌟 金西瓜 +${gained}!` : (state.combo >= 2 ? `🔥 ${state.combo}连击 +${gained}!` : `✅ +${gained}`);
-    addFloatText(melon.x, melon.y - 24, label, melon.golden ? '#ffd166' : '#70e000', 30);
+  async function startGame() {
+    sfx.init();
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('endScreen').style.display = 'none';
+    document.getElementById('hud').style.display = 'flex';
+    document.getElementById('question-banner').style.display = 'block';
+    document.getElementById('ar-settings').style.display = 'none';
 
-    state.phaseTimer = 52;
-  } else {
+    if (config.useAR) {
+      startCamera(); // 异步启动，不阻塞进入游戏
+    } else {
+      stopCamera();
+    }
+
+    let pool = QUESTION_BANK;
+    if (config.topic !== 'all') {
+      pool = QUESTION_BANK.filter(q => q.type === config.topic);
+    }
+    const selected = shuffle(pool).slice(0, 12);
+
+    state.running = true;
+    state.score = 0;
     state.combo = 0;
-    state.lives--;
-    sfx.playWrong();
-    spawnSplash(melon.x, melon.y, '#7b2cbf', 22);
-    addFloatText(melon.x, melon.y - 24, '❌ 切错啦！-1❤️', '#ff595e', 28);
+    state.maxCombo = 0;
+    state.lives = 3;
+    state.correctCount = 0;
+    state.totalAnswered = 0;
+    state.questions = selected;
+    state.qIndex = 0;
+    state.mistakes = [];
+    state.melons = [];
+    state.halves = [];
+    state.particles = [];
+    state.floatTexts = [];
+    state.mouseTrail = [];
+    state.handTrails = [[], []];
+    state.handPrev = [null, null];
 
-    state.mistakes.push({
-      q: state.currentQ.q,
-      correct: state.currentQ.options[state.currentQ.answer],
-      chosen: melon.text,
-      exp: state.currentQ.exp
-    });
-
-    const toast = document.getElementById('feedback-toast');
-    document.getElementById('toastTitle').textContent = `正确答案是：【${state.currentQ.options[state.currentQ.answer]}】`;
-    document.getElementById('toastDesc').textContent = state.currentQ.exp;
-    toast.style.display = 'block';
-
-    state.phaseTimer = 140;
-  }
-
-  updateHUD();
-  state.qIndex++;
-}
-
-function updateHUD() {
-  document.getElementById('scoreDisplay').textContent = state.score;
-  document.getElementById('progressDisplay').textContent = `${Math.min(state.qIndex + 1, state.questions.length)} / ${state.questions.length}`;
-
-  const comboEl = document.getElementById('comboBadge');
-  if (state.combo >= 2) {
-    comboEl.style.display = 'inline-block';
-    comboEl.textContent = `🔥 连击 x${state.combo}!`;
-  } else {
-    comboEl.style.display = 'none';
-  }
-
-  let hearts = '';
-  for (let i = 0; i < 3; i++) {
-    hearts += i < state.lives ? '❤️' : '🖤';
-  }
-  document.getElementById('heartsDisplay').textContent = hearts;
-}
-
-function endGame(manualQuit) {
-  state.running = false;
-  document.getElementById('hud').style.display = 'none';
-  document.getElementById('question-banner').style.display = 'none';
-  document.getElementById('feedback-toast').style.display = 'none';
-  document.getElementById('ar-settings').style.display = 'none';
-
-  if (manualQuit) {
-    stopCamera();
-    document.getElementById('startScreen').style.display = 'flex';
-    return;
-  }
-
-  const prevBest = Number(localStorage.getItem('ar_fruit_ch17_best') || 0);
-  if (state.score > prevBest) {
-    localStorage.setItem('ar_fruit_ch17_best', state.score);
-    document.getElementById('highScoreText').textContent = state.score;
-  }
-
-  const endScreen = document.getElementById('endScreen');
-  endScreen.style.display = 'flex';
-
-  const won = state.lives > 0;
-  document.getElementById('endTitle').textContent = won ? '🏆 恭喜通关！汉语大侠！' : '💥 红心耗尽，再接再厉！';
-  document.getElementById('endSubtitle').textContent = won
-    ? '你已经掌握了第17课《你看过京剧没有》的核心知识！'
-    : '别灰心，看看下面的错题解析，再来挑战一次！';
-
-  document.getElementById('finalScore').textContent = state.score;
-  document.getElementById('finalMaxCombo').textContent = state.maxCombo;
-  const acc = state.totalAnswered > 0 ? Math.round((state.correctCount / state.totalAnswered) * 100) : 0;
-  document.getElementById('finalAcc').textContent = `${acc}%`;
-
-  const mBox = document.getElementById('mistakeContainer');
-  const mList = document.getElementById('mistakeList');
-  if (state.mistakes.length > 0) {
-    mBox.style.display = 'block';
-    mList.innerHTML = state.mistakes.map(m => `
-      <div class="mistake-item">
-        <div style="font-weight:700;color:#fff;">❓ ${m.q}</div>
-        <div style="color:#ff8585;">你的选择：${m.chosen} &nbsp;|&nbsp; <span style="color:#70e000;">正确答案：${m.correct}</span></div>
-        <div style="color:#ccc;font-size:12px;margin-top:2px;">💡 ${m.exp}</div>
-      </div>
-    `).join('');
-  } else {
-    mBox.style.display = 'none';
-  }
-}
-
-/**
- * ==========================================
- * 8. 视觉绘制（超大单行文字 + 手部骨骼可视化）
- * ==========================================
- */
-function spawnSplash(x, y, color, count) {
-  for (let i = 0; i < count; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = 2 + Math.random() * 8;
-    state.particles.push({
-      x, y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 2,
-      grav: 0.25,
-      size: 4 + Math.random() * 7,
-      color,
-      life: 1.0
-    });
-  }
-}
-
-function addFloatText(x, y, text, color, size = 26) {
-  state.floatTexts.push({ x, y, vy: -1.8, text, color, size, life: 1.0 });
-}
-
-function drawWatermelon(m) {
-  ctx.save();
-  ctx.translate(m.x, m.y);
-  ctx.rotate(m.rot);
-
-  ctx.shadowColor = 'rgba(0,0,0,0.45)';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 6;
-
-  const grad = ctx.createRadialGradient(-m.r * 0.3, -m.r * 0.3, m.r * 0.1, 0, 0, m.r);
-  if (m.golden) {
-    grad.addColorStop(0, '#fff3b0');
-    grad.addColorStop(0.6, '#ffd166');
-    grad.addColorStop(1, '#e09f3e');
-  } else {
-    grad.addColorStop(0, '#52b788');
-    grad.addColorStop(0.6, '#2d6a4f');
-    grad.addColorStop(1, '#1b4332');
-  }
-
-  ctx.beginPath();
-  ctx.arc(0, 0, m.r, 0, Math.PI * 2);
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(0, 0, m.r, 0, Math.PI * 2);
-  ctx.clip();
-
-  ctx.strokeStyle = m.golden ? 'rgba(180,100,0,0.35)' : 'rgba(10,35,20,0.45)';
-  ctx.lineWidth = m.r * 0.14;
-  for (let offset of [-0.55, 0, 0.55]) {
-    ctx.beginPath();
-    ctx.arc(m.r * offset * 1.4, 0, m.r * 1.05, -Math.PI * 0.45, Math.PI * 0.45);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  ctx.beginPath();
-  ctx.ellipse(-m.r * 0.32, -m.r * 0.35, m.r * 0.22, m.r * 0.11, -0.6, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.fill();
-
-  // 恢复水平角度，绘制单行超大字铭牌
-  ctx.rotate(-m.rot);
-  drawSingleLineLabel(m);
-
-  ctx.restore();
-}
-
-function drawSingleLineLabel(m) {
-  const text = m.text;
-  // 更大更醒目的基础字号：短词 36px，中等 30px，长句 26px
-  let fontSize = text.length <= 4 ? 36 : (text.length <= 8 ? 30 : 26);
-
-  // 单行最大宽度限制在屏幕宽度的 30.5% 内，确保三颗西瓜不互相遮挡
-  const maxBoxW = Math.min(W * 0.305, 440);
-  const padX = 30;
-
-  ctx.font = `900 ${fontSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-  let textW = ctx.measureText(text).width;
-
-  // 若屏幕较窄导致超宽，自动微调字号，绝对保证单行不换行
-  while (textW + padX > maxBoxW && fontSize > 15) {
-    fontSize -= 1;
-    ctx.font = `900 ${fontSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-    textW = ctx.measureText(text).width;
-  }
-
-  const boxW = Math.max(m.r * 1.5, textW + padX);
-  const boxH = fontSize * 1.45 + 12;
-
-  // 记录最新碰撞宽高
-  m.boxW = boxW;
-  m.boxH = boxH;
-
-  ctx.fillStyle = m.golden ? 'rgba(255, 250, 215, 0.97)' : 'rgba(255, 249, 236, 0.96)';
-  ctx.strokeStyle = m.golden ? '#f77f00' : '#d62828';
-  ctx.lineWidth = 3.5;
-
-  roundRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 14);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#151522';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, 0, 1);
-}
-
-function roundRect(ctx, x, y, w, h, radius) {
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + w - radius, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-  ctx.lineTo(x + w, y + h - radius);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-  ctx.lineTo(x + radius, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
-  ctx.closePath();
-}
-
-function drawMelonHalf(h) {
-  ctx.save();
-  ctx.globalAlpha = h.alpha;
-  ctx.translate(h.x, h.y);
-  ctx.rotate(h.rot);
-
-  ctx.beginPath();
-  if (h.side === -1) ctx.arc(0, 0, h.r, Math.PI * 0.5, Math.PI * 1.5);
-  else ctx.arc(0, 0, h.r, -Math.PI * 0.5, Math.PI * 0.5);
-  ctx.closePath();
-  ctx.fillStyle = h.golden ? '#ffd166' : '#2d6a4f';
-  ctx.fill();
-
-  ctx.beginPath();
-  if (h.side === -1) ctx.arc(0, 0, h.r * 0.84, Math.PI * 0.5, Math.PI * 1.5);
-  else ctx.arc(0, 0, h.r * 0.84, -Math.PI * 0.5, Math.PI * 0.5);
-  ctx.closePath();
-  ctx.fillStyle = h.golden ? '#ffe566' : '#e63946';
-  ctx.fill();
-
-  ctx.fillStyle = '#1d1e2c';
-  for (let i = -2; i <= 2; i++) {
-    ctx.beginPath();
-    ctx.ellipse(h.side * h.r * 0.38, i * h.r * 0.2, 4, 2.2, 0.3 * h.side, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-// 绘制 AI 识别到的手部骨骼连线（让玩家清晰看到系统只追踪手）
-const HAND_BONES = [
-  [0,1],[1,2],[2,3],[3,4],
-  [0,5],[5,6],[6,7],[7,8],
-  [5,9],[9,10],[10,11],[11,12],
-  [9,13],[13,14],[14,15],[15,16],
-  [13,17],[17,18],[18,19],[19,20],[0,17]
-];
-
-function drawDetectedHands() {
-  for (const hand of state.detectedHands) {
-    const pts = hand.points;
-    ctx.save();
-    // 骨骼线
-    ctx.strokeStyle = hand.slashing ? 'rgba(0, 245, 212, 0.85)' : 'rgba(255, 255, 255, 0.45)';
-    ctx.lineWidth = hand.slashing ? 3.5 : 2;
-    for (const [a, b] of HAND_BONES) {
-      ctx.beginPath();
-      ctx.moveTo(pts[a].x, pts[a].y);
-      ctx.lineTo(pts[b].x, pts[b].y);
-      ctx.stroke();
-    }
-
-    // 指尖剑气光环
-    ctx.beginPath();
-    ctx.arc(hand.tip.x, hand.tip.y, hand.slashing ? 14 : 9, 0, Math.PI * 2);
-    ctx.fillStyle = hand.slashing ? 'rgba(0, 245, 212, 0.9)' : 'rgba(255, 255, 255, 0.65)';
-    ctx.shadowColor = hand.slashing ? '#00f5d4' : '#fff';
-    ctx.shadowBlur = hand.slashing ? 18 : 6;
-    ctx.fill();
-    ctx.restore();
-  }
-}
-
-function drawTrail(trailArr) {
-  if (trailArr.length > 1) {
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (let i = 1; i < trailArr.length; i++) {
-      const p1 = trailArr[i - 1];
-      const p2 = trailArr[i];
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
-      ctx.strokeStyle = p2.fromAR
-        ? `rgba(0, 245, 212, ${p2.life})`
-        : `rgba(255, 230, 128, ${p2.life})`;
-      ctx.lineWidth = Math.max(2, (i / trailArr.length) * 15);
-      ctx.shadowColor = p2.fromAR ? '#00f5d4' : '#ffd166';
-      ctx.shadowBlur = 12;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  for (let i = trailArr.length - 1; i >= 0; i--) {
-    trailArr[i].life -= 0.095;
-    if (trailArr[i].life <= 0) trailArr.splice(i, 1);
-  }
-}
-
-/**
- * ==========================================
- * 9. 主游戏循环
- * ==========================================
- */
-function loop() {
-  if (!state.running) return;
-  ctx.clearRect(0, 0, W, H);
-
-  // 1. 异步喂给 MediaPipe Hands 识别手部
-  if (state.camStream) {
-    processHandFrame();
-  }
-
-  // 2. 阶段状态机
-  if (state.phase === 'PRE_LAUNCH') {
-    state.phaseTimer--;
-    if (state.phaseTimer <= 0) launchMelons();
-  } else if (state.phase === 'ROUND_END') {
-    state.phaseTimer--;
-    if (state.phaseTimer <= 0) loadNextQuestion();
-  }
-
-  // 3. 更新并绘制西瓜
-  let activeMelons = 0;
-  for (let m of state.melons) {
-    if (m.sliced) continue;
-    if (m.spawnGuard > 0) m.spawnGuard--;
-
-    // 顶点处温和减速，留足读字时间
-    let timeScale = 1.0;
-    if (state.phase === 'FLYING' && Math.abs(m.vy) < 2.5) {
-      timeScale = 0.56;
-    }
-
-    m.x += m.vx * timeScale;
-    m.y += m.vy * timeScale;
-    m.vy += m.grav * timeScale;
-    m.rot += m.vRot * timeScale;
-
-    // 保证长单行铭牌不超出左右屏幕边缘
-    const margin = Math.max(m.r + 12, (m.boxW || m.r * 2) / 2 + 10);
-    if (m.x < margin) { m.x = margin; m.vx = Math.abs(m.vx); }
-    if (m.x > W - margin) { m.x = W - margin; m.vx = -Math.abs(m.vx); }
-
-    drawWatermelon(m);
-    if (m.y < H + m.r + 70) activeMelons++;
-  }
-
-  if (state.phase === 'FLYING' && activeMelons === 0) {
-    state.combo = 0;
     updateHUD();
-    addFloatText(W / 2, H * 0.45, '🍉 没切到，再来一次！', '#ffd166', 28);
-    launchMelons();
+    loadNextQuestion();
+    requestAnimationFrame(loop);
   }
 
-  // 4. 半瓣西瓜与粒子特效
-  for (let i = state.halves.length - 1; i >= 0; i--) {
-    const h = state.halves[i];
-    h.x += h.vx;
-    h.y += h.vy;
-    h.vy += h.grav;
-    h.rot += h.vRot;
-    h.alpha -= 0.015;
-    drawMelonHalf(h);
-    if (h.alpha <= 0 || h.y > H + 120) state.halves.splice(i, 1);
+  function loadNextQuestion() {
+    if (state.qIndex >= state.questions.length || state.lives <= 0) {
+      endGame(false);
+      return;
+    }
+
+    const q = state.questions[state.qIndex];
+    state.currentQ = q;
+    state.phase = 'PRE_LAUNCH';
+    state.phaseTimer = 50;
+    state.melons = [];
+
+    document.getElementById('qCategory').textContent = q.tag;
+    document.getElementById('qText').textContent = q.q;
+    document.getElementById('qHint').textContent = '准备读题，西瓜即将发射！';
+    document.getElementById('feedback-toast').style.display = 'none';
+    updateHUD();
   }
 
-  for (let i = state.particles.length - 1; i >= 0; i--) {
-    const p = state.particles[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vy += p.grav;
-    p.life -= 0.025;
-    if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+  function launchMelons() {
+    const q = state.currentQ;
+    state.phase = 'FLYING';
+    document.getElementById('qHint').textContent = config.useAR
+      ? '✋ 挥手或按住鼠标划过正确答案！'
+      : '⚔️ 按住鼠标或手指划过正确答案！';
+    sfx.playThrow();
+
+    const indexedOpts = q.options.map((text, idx) => ({
+      text,
+      isCorrect: idx === q.answer
+    }));
+    const shuffledOpts = shuffle(indexedOpts);
+    const isGoldenRound = Math.random() < 0.22;
+
+    const speedMap = {
+      slow:   { grav: 0.14, peakBase: 0.34 },
+      normal: { grav: 0.21, peakBase: 0.29 },
+      fast:   { grav: 0.30, peakBase: 0.25 }
+    };
+    const sp = speedMap[config.speed];
+
+    const slots = [0.19, 0.50, 0.81];
+    const peakOffsets = [0.02, -0.04, 0.04];
+    const r = Math.max(52, Math.min(72, W * 0.068));
+
+    shuffledOpts.forEach((opt, i) => {
+      const startX = W * slots[i] + (Math.random() - 0.5) * (W * 0.03);
+      const startY = H + r + 25 + i * 22;
+      const targetPeakY = H * (sp.peakBase + peakOffsets[i]);
+      const riseDist = startY - targetPeakY;
+      const vy = -Math.sqrt(2 * sp.grav * riseDist);
+      const vx = (W * slots[i] - startX) * 0.01;
+
+      state.melons.push({
+        x: startX,
+        y: startY,
+        vx,
+        vy,
+        grav: sp.grav,
+        r,
+        boxW: r * 2,
+        boxH: 54,
+        rot: (Math.random() - 0.5) * 0.25,
+        vRot: (Math.random() - 0.5) * 0.022,
+        text: opt.text,
+        isCorrect: opt.isCorrect,
+        golden: isGoldenRound && opt.isCorrect,
+        sliced: false,
+        spawnGuard: 20
+      });
+    });
+  }
+
+  function sliceMelon(melon) {
+    melon.sliced = true;
+    state.phase = 'ROUND_END';
+    state.totalAnswered++;
+
+    for (let dir of [-1, 1]) {
+      state.halves.push({
+        x: melon.x + dir * 12,
+        y: melon.y,
+        vx: melon.vx + dir * (3 + Math.random() * 2),
+        vy: melon.vy - 2,
+        grav: 0.35,
+        r: melon.r,
+        rot: melon.rot,
+        vRot: dir * 0.08,
+        side: dir,
+        golden: melon.golden,
+        alpha: 1
+      });
+    }
+
+    state.melons.forEach(m => {
+      if (!m.sliced) {
+        m.vy = Math.max(m.vy, 3);
+        m.grav = 0.45;
+      }
+    });
+
+    if (melon.isCorrect) {
+      state.correctCount++;
+      state.combo++;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const basePts = melon.golden ? 200 : 100;
+      const comboBonus = (state.combo - 1) * 25;
+      const gained = basePts + comboBonus;
+      state.score += gained;
+
+      sfx.playCorrect(state.combo);
+      spawnSplash(melon.x, melon.y, melon.golden ? '#ffd166' : '#ff4d5a', 28);
+
+      const label = melon.golden ? `🌟 金西瓜 +${gained}!` : (state.combo >= 2 ? `🔥 ${state.combo}连击 +${gained}!` : `✅ +${gained}`);
+      addFloatText(melon.x, melon.y - 24, label, melon.golden ? '#ffd166' : '#70e000', 30);
+
+      state.phaseTimer = 52;
+    } else {
+      state.combo = 0;
+      state.lives--;
+      sfx.playWrong();
+      spawnSplash(melon.x, melon.y, '#7b2cbf', 22);
+      addFloatText(melon.x, melon.y - 24, '❌ 切错啦！-1❤️', '#ff595e', 28);
+
+      state.mistakes.push({
+        q: state.currentQ.q,
+        correct: state.currentQ.options[state.currentQ.answer],
+        chosen: melon.text,
+        exp: state.currentQ.exp
+      });
+
+      const toast = document.getElementById('feedback-toast');
+      document.getElementById('toastTitle').textContent = `正确答案是：【${state.currentQ.options[state.currentQ.answer]}】`;
+      document.getElementById('toastDesc').textContent = state.currentQ.exp;
+      toast.style.display = 'block';
+
+      state.phaseTimer = 140;
+    }
+
+    updateHUD();
+    state.qIndex++;
+  }
+
+  function updateHUD() {
+    document.getElementById('scoreDisplay').textContent = state.score;
+    document.getElementById('progressDisplay').textContent = `${Math.min(state.qIndex + 1, state.questions.length)} / ${state.questions.length}`;
+
+    const comboEl = document.getElementById('comboBadge');
+    if (state.combo >= 2) {
+      comboEl.style.display = 'inline-block';
+      comboEl.textContent = `🔥 连击 x${state.combo}!`;
+    } else {
+      comboEl.style.display = 'none';
+    }
+
+    let hearts = '';
+    for (let i = 0; i < 3; i++) {
+      hearts += i < state.lives ? '❤️' : '🖤';
+    }
+    document.getElementById('heartsDisplay').textContent = hearts;
+  }
+
+  function endGame(manualQuit) {
+    state.running = false;
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('question-banner').style.display = 'none';
+    document.getElementById('feedback-toast').style.display = 'none';
+    document.getElementById('ar-settings').style.display = 'none';
+
+    if (manualQuit) {
+      stopCamera();
+      document.getElementById('startScreen').style.display = 'flex';
+      return;
+    }
+
+    const prevBest = getBestScore();
+    if (state.score > prevBest) {
+      saveBestScore(state.score);
+      document.getElementById('highScoreText').textContent = state.score;
+    }
+
+    const endScreen = document.getElementById('endScreen');
+    endScreen.style.display = 'flex';
+
+    const won = state.lives > 0;
+    document.getElementById('endTitle').textContent = won ? '🏆 恭喜通关！汉语大侠！' : '💥 红心耗尽，再接再厉！';
+    document.getElementById('endSubtitle').textContent = won
+      ? '你已经掌握了第17课《你看过京剧没有》的核心知识！'
+      : '别灰心，看看下面的错题解析，再来挑战一次！';
+
+    document.getElementById('finalScore').textContent = state.score;
+    document.getElementById('finalMaxCombo').textContent = state.maxCombo;
+    const acc = state.totalAnswered > 0 ? Math.round((state.correctCount / state.totalAnswered) * 100) : 0;
+    document.getElementById('finalAcc').textContent = `${acc}%`;
+
+    const mBox = document.getElementById('mistakeContainer');
+    const mList = document.getElementById('mistakeList');
+    if (state.mistakes.length > 0) {
+      mBox.style.display = 'block';
+      mList.innerHTML = state.mistakes.map(m => `
+        <div class="mistake-item">
+          <div style="font-weight:700;color:#fff;">❓ ${m.q}</div>
+          <div style="color:#ff8585;">你的选择：${m.chosen} &nbsp;|&nbsp; <span style="color:#70e000;">正确答案：${m.correct}</span></div>
+          <div style="color:#ccc;font-size:12px;margin-top:2px;">💡 ${m.exp}</div>
+        </div>
+      `).join('');
+    } else {
+      mBox.style.display = 'none';
+    }
+  }
+
+  /**
+   * ==========================================
+   * 9. 视觉绘制（单行超大文字 + 手部骨骼可视化）
+   * ==========================================
+   */
+  function spawnSplash(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2 + Math.random() * 8;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2,
+        grav: 0.25,
+        size: 4 + Math.random() * 7,
+        color,
+        life: 1.0
+      });
+    }
+  }
+
+  function addFloatText(x, y, text, color, size = 26) {
+    state.floatTexts.push({ x, y, vy: -1.8, text, color, size, life: 1.0 });
+  }
+
+  function drawWatermelon(m) {
     ctx.save();
-    ctx.globalAlpha = p.life;
-    ctx.fillStyle = p.color;
+    ctx.translate(m.x, m.y);
+    ctx.rotate(m.rot);
+
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 6;
+
+    const grad = ctx.createRadialGradient(-m.r * 0.3, -m.r * 0.3, m.r * 0.1, 0, 0, m.r);
+    if (m.golden) {
+      grad.addColorStop(0, '#fff3b0');
+      grad.addColorStop(0.6, '#ffd166');
+      grad.addColorStop(1, '#e09f3e');
+    } else {
+      grad.addColorStop(0, '#52b788');
+      grad.addColorStop(0.6, '#2d6a4f');
+      grad.addColorStop(1, '#1b4332');
+    }
+
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+    ctx.arc(0, 0, m.r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
     ctx.fill();
-    ctx.restore();
-  }
 
-  // 5. 绘制手部骨骼与三道剑气（左手、右手、鼠标）
-  drawDetectedHands();
-  drawTrail(state.handTrails[0]);
-  drawTrail(state.handTrails[1]);
-  drawTrail(state.mouseTrail);
-
-  // 6. 浮动分数文字
-  for (let i = state.floatTexts.length - 1; i >= 0; i--) {
-    const ft = state.floatTexts[i];
-    ft.y += ft.vy;
-    ft.life -= 0.018;
-    if (ft.life <= 0) { state.floatTexts.splice(i, 1); continue; }
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
     ctx.save();
-    ctx.globalAlpha = ft.life;
-    ctx.font = `900 ${ft.size}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = 'rgba(0,0,0,0.75)';
-    ctx.strokeText(ft.text, ft.x, ft.y);
-    ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.beginPath();
+    ctx.arc(0, 0, m.r, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.strokeStyle = m.golden ? 'rgba(180,100,0,0.35)' : 'rgba(10,35,20,0.45)';
+    ctx.lineWidth = m.r * 0.14;
+    for (let offset of [-0.55, 0, 0.55]) {
+      ctx.beginPath();
+      ctx.arc(m.r * offset * 1.4, 0, m.r * 1.05, -Math.PI * 0.45, Math.PI * 0.45);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.ellipse(-m.r * 0.32, -m.r * 0.35, m.r * 0.22, m.r * 0.11, -0.6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fill();
+
+    ctx.rotate(-m.rot);
+    drawSingleLineLabel(m);
+
     ctx.restore();
   }
 
-  requestAnimationFrame(loop);
-}
+  function drawSingleLineLabel(m) {
+    const text = m.text;
+    let fontSize = text.length <= 4 ? 36 : (text.length <= 8 ? 30 : 26);
+
+    const maxBoxW = Math.min(W * 0.305, 440);
+    const padX = 30;
+
+    ctx.font = `900 ${fontSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+    let textW = ctx.measureText(text).width;
+
+    while (textW + padX > maxBoxW && fontSize > 15) {
+      fontSize -= 1;
+      ctx.font = `900 ${fontSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+      textW = ctx.measureText(text).width;
+    }
+
+    const boxW = Math.max(m.r * 1.5, textW + padX);
+    const boxH = fontSize * 1.45 + 12;
+
+    m.boxW = boxW;
+    m.boxH = boxH;
+
+    ctx.fillStyle = m.golden ? 'rgba(255, 250, 215, 0.97)' : 'rgba(255, 249, 236, 0.96)';
+    ctx.strokeStyle = m.golden ? '#f77f00' : '#d62828';
+    ctx.lineWidth = 3.5;
+
+    roundRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#151522';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 1);
+  }
+
+  function roundRect(ctx, x, y, w, h, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  function drawMelonHalf(h) {
+    ctx.save();
+    ctx.globalAlpha = h.alpha;
+    ctx.translate(h.x, h.y);
+    ctx.rotate(h.rot);
+
+    ctx.beginPath();
+    if (h.side === -1) ctx.arc(0, 0, h.r, Math.PI * 0.5, Math.PI * 1.5);
+    else ctx.arc(0, 0, h.r, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.closePath();
+    ctx.fillStyle = h.golden ? '#ffd166' : '#2d6a4f';
+    ctx.fill();
+
+    ctx.beginPath();
+    if (h.side === -1) ctx.arc(0, 0, h.r * 0.84, Math.PI * 0.5, Math.PI * 1.5);
+    else ctx.arc(0, 0, h.r * 0.84, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.closePath();
+    ctx.fillStyle = h.golden ? '#ffe566' : '#e63946';
+    ctx.fill();
+
+    ctx.fillStyle = '#1d1e2c';
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.ellipse(h.side * h.r * 0.38, i * h.r * 0.2, 4, 2.2, 0.3 * h.side, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  const HAND_BONES = [
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [5,9],[9,10],[10,11],[11,12],
+    [9,13],[13,14],[14,15],[15,16],
+    [13,17],[17,18],[18,19],[19,20],[0,17]
+  ];
+
+  function drawDetectedHands() {
+    for (const hand of state.detectedHands) {
+      const pts = hand.points;
+      ctx.save();
+      ctx.strokeStyle = hand.slashing ? 'rgba(0, 245, 212, 0.85)' : 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = hand.slashing ? 3.5 : 2;
+      for (const [a, b] of HAND_BONES) {
+        ctx.beginPath();
+        ctx.moveTo(pts[a].x, pts[a].y);
+        ctx.lineTo(pts[b].x, pts[b].y);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(hand.tip.x, hand.tip.y, hand.slashing ? 14 : 9, 0, Math.PI * 2);
+      ctx.fillStyle = hand.slashing ? 'rgba(0, 245, 212, 0.9)' : 'rgba(255, 255, 255, 0.65)';
+      ctx.shadowColor = hand.slashing ? '#00f5d4' : '#fff';
+      ctx.shadowBlur = hand.slashing ? 18 : 6;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawTrail(trailArr) {
+    if (trailArr.length > 1) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let i = 1; i < trailArr.length; i++) {
+        const p1 = trailArr[i - 1];
+        const p2 = trailArr[i];
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = p2.fromAR
+          ? `rgba(0, 245, 212, ${p2.life})`
+          : `rgba(255, 230, 128, ${p2.life})`;
+        ctx.lineWidth = Math.max(2, (i / trailArr.length) * 15);
+        ctx.shadowColor = p2.fromAR ? '#00f5d4' : '#ffd166';
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for (let i = trailArr.length - 1; i >= 0; i--) {
+      trailArr[i].life -= 0.095;
+      if (trailArr[i].life <= 0) trailArr.splice(i, 1);
+    }
+  }
+
+  /**
+   * ==========================================
+   * 10. 主游戏循环
+   * ==========================================
+   */
+  function loop() {
+    if (!state.running) return;
+    ctx.clearRect(0, 0, W, H);
+
+    if (state.camStream) {
+      processHandFrame();
+    }
+
+    if (state.phase === 'PRE_LAUNCH') {
+      state.phaseTimer--;
+      if (state.phaseTimer <= 0) launchMelons();
+    } else if (state.phase === 'ROUND_END') {
+      state.phaseTimer--;
+      if (state.phaseTimer <= 0) loadNextQuestion();
+    }
+
+    let activeMelons = 0;
+    for (let m of state.melons) {
+      if (m.sliced) continue;
+      if (m.spawnGuard > 0) m.spawnGuard--;
+
+      let timeScale = 1.0;
+      if (state.phase === 'FLYING' && Math.abs(m.vy) < 2.5) {
+        timeScale = 0.56;
+      }
+
+      m.x += m.vx * timeScale;
+      m.y += m.vy * timeScale;
+      m.vy += m.grav * timeScale;
+      m.rot += m.vRot * timeScale;
+
+      const margin = Math.max(m.r + 12, (m.boxW || m.r * 2) / 2 + 10);
+      if (m.x < margin) { m.x = margin; m.vx = Math.abs(m.vx); }
+      if (m.x > W - margin) { m.x = W - margin; m.vx = -Math.abs(m.vx); }
+
+      drawWatermelon(m);
+      if (m.y < H + m.r + 70) activeMelons++;
+    }
+
+    if (state.phase === 'FLYING' && activeMelons === 0) {
+      state.combo = 0;
+      updateHUD();
+      addFloatText(W / 2, H * 0.45, '🍉 没切到，再来一次！', '#ffd166', 28);
+      launchMelons();
+    }
+
+    for (let i = state.halves.length - 1; i >= 0; i--) {
+      const h = state.halves[i];
+      h.x += h.vx;
+      h.y += h.vy;
+      h.vy += h.grav;
+      h.rot += h.vRot;
+      h.alpha -= 0.015;
+      drawMelonHalf(h);
+      if (h.alpha <= 0 || h.y > H + 120) state.halves.splice(i, 1);
+    }
+
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.grav;
+      p.life -= 0.025;
+      if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawDetectedHands();
+    drawTrail(state.handTrails[0]);
+    drawTrail(state.handTrails[1]);
+    drawTrail(state.mouseTrail);
+
+    for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatTexts[i];
+      ft.y += ft.vy;
+      ft.life -= 0.018;
+      if (ft.life <= 0) { state.floatTexts.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = ft.life;
+      ctx.font = `900 ${ft.size}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(loop);
+  }
+})();
 </script>
 </body>
 </html>
