@@ -24,12 +24,14 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
       background: radial-gradient(circle at center, #2b1d1d 0%, #111119 100%);
       font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
       color: #fff;
     }
 
-    /* 摄像头画面（镜像翻转） */
+    /* 摄像头画面：镜像翻转 + 重度模糊隐藏脸部与背景 */
     #webcam {
       position: fixed;
       inset: 0;
@@ -37,6 +39,7 @@
       height: 100%;
       object-fit: cover;
       transform: scaleX(-1);
+      filter: blur(22px) brightness(0.68);
       z-index: 1;
       display: none;
     }
@@ -45,12 +48,12 @@
     #stage-overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(0,0,0,0.06) 45%, rgba(0,0,0,0.52) 100%);
+      background: radial-gradient(circle at center, rgba(0,0,0,0.08) 40%, rgba(0,0,0,0.62) 100%);
       z-index: 2;
       pointer-events: none;
     }
 
-    /* 主画布 */
+    /* 主画布（手部高清显示 + 西瓜 + 炸弹 + 刀光） */
     #gameCanvas {
       position: fixed;
       inset: 0;
@@ -73,10 +76,12 @@
       align-items: flex-start;
       z-index: 15;
       pointer-events: none;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .hud-box {
-      background: rgba(20, 18, 28, 0.82);
+      background: rgba(20, 18, 28, 0.84);
       backdrop-filter: blur(8px);
       border: 2px solid rgba(255, 209, 102, 0.45);
       border-radius: 16px;
@@ -89,7 +94,7 @@
     }
 
     .score-num {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 900;
       color: var(--gold);
     }
@@ -98,7 +103,7 @@
       background: linear-gradient(135deg, #ff595e, #ff924c);
       padding: 3px 10px;
       border-radius: 20px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       display: none;
       animation: pop 0.3s ease;
@@ -141,14 +146,14 @@
     /* 题目横幅 */
     #question-banner {
       position: fixed;
-      top: 76px;
+      top: 74px;
       left: 50%;
       transform: translateX(-50%);
       width: min(92%, 820px);
       background: linear-gradient(180deg, rgba(61, 35, 20, 0.94), rgba(38, 21, 12, 0.94));
       border: 3px solid var(--gold);
       border-radius: 18px;
-      padding: 12px 24px;
+      padding: 11px 22px;
       text-align: center;
       z-index: 12;
       display: none;
@@ -161,10 +166,11 @@
       justify-content: center;
       align-items: center;
       gap: 10px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       font-size: 13px;
       color: var(--gold);
       font-weight: 700;
+      flex-wrap: wrap;
     }
 
     .q-tag {
@@ -175,7 +181,7 @@
     }
 
     .q-text {
-      font-size: clamp(22px, 3.2vw, 30px);
+      font-size: clamp(20px, 3vw, 27px);
       font-weight: 800;
       color: #fff8e7;
       line-height: 1.35;
@@ -185,10 +191,10 @@
     /* 错题解析提示 */
     #feedback-toast {
       position: fixed;
-      bottom: 28px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(92%, 660px);
+      width: min(92%, 680px);
       background: rgba(25, 25, 35, 0.95);
       border: 2px solid #ff6b6b;
       border-radius: 14px;
@@ -212,22 +218,24 @@
       align-items: center;
       padding: 16px;
       pointer-events: auto;
+      touch-action: auto;
     }
 
     .card {
       background: linear-gradient(160deg, #272230, #1a1722);
       border: 2px solid rgba(255, 209, 102, 0.55);
       border-radius: 24px;
-      width: min(100%, 660px);
+      width: min(100%, 700px);
       max-height: 92vh;
       overflow-y: auto;
-      padding: 24px 26px;
+      padding: 22px 24px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.7);
       text-align: center;
+      touch-action: pan-y;
     }
 
     .title-main {
-      font-size: clamp(24px, 4.5vw, 36px);
+      font-size: clamp(23px, 4.2vw, 34px);
       font-weight: 900;
       margin: 0 0 6px;
       background: linear-gradient(90deg, #ffd166, #ff6b6b, #ffd166);
@@ -237,41 +245,41 @@
 
     .subtitle {
       color: #cfc6dc;
-      font-size: 14px;
-      margin-bottom: 18px;
+      font-size: 13.5px;
+      margin-bottom: 14px;
     }
 
     .option-group {
       text-align: left;
       background: rgba(255,255,255,0.05);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
     }
 
     .option-label {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--gold);
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       display: block;
     }
 
     .pill-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .pill {
       flex: 1 1 auto;
       min-width: 110px;
-      padding: 9px 12px;
-      border-radius: 12px;
+      padding: 8px 10px;
+      border-radius: 11px;
       border: 1.5px solid rgba(255,255,255,0.2);
       background: rgba(255,255,255,0.06);
       color: #eee;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
@@ -287,12 +295,12 @@
 
     .start-btn {
       width: 100%;
-      padding: 15px;
+      padding: 14px;
       border: none;
-      border-radius: 16px;
+      border-radius: 15px;
       background: linear-gradient(135deg, #e63946, #f77f00);
       color: #fff;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
       cursor: pointer;
       margin-top: 8px;
@@ -302,9 +310,24 @@
     .start-btn:hover { transform: translateY(-2px); }
     .start-btn:active { transform: scale(0.98); }
 
+    .copy-btn {
+      width: 100%;
+      padding: 13px;
+      border: 2px solid #00f5d4;
+      border-radius: 14px;
+      background: rgba(0, 245, 212, 0.16);
+      color: #00f5d4;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+    .copy-btn:hover { background: rgba(0, 245, 212, 0.28); }
+
     .secondary-btn {
       width: 100%;
-      padding: 12px;
+      padding: 11px;
       border: 1.5px solid rgba(255,255,255,0.3);
       border-radius: 14px;
       background: rgba(255,255,255,0.08);
@@ -312,38 +335,53 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
-    /* 灵敏度调节面板 */
+    .name-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 209, 102, 0.4);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      margin-top: 4px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .name-input:focus { border-color: var(--gold); }
+
+    /* 设置浮动面板 */
     #ar-settings {
       position: fixed;
-      top: 70px;
+      top: 72px;
       right: 18px;
-      background: rgba(22, 20, 30, 0.95);
+      background: rgba(22, 20, 30, 0.96);
       border: 1.5px solid var(--gold);
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 14px 16px;
       z-index: 25;
       display: none;
-      width: 260px;
+      width: 285px;
       font-size: 13px;
     }
 
     .mistake-list {
       text-align: left;
-      max-height: 220px;
+      max-height: 190px;
       overflow-y: auto;
       background: rgba(0,0,0,0.3);
       border-radius: 12px;
       padding: 10px 12px;
-      margin: 12px 0;
+      margin: 10px 0;
       font-size: 13px;
     }
 
     .mistake-item {
       border-bottom: 1px solid rgba(255,255,255,0.1);
-      padding: 8px 0;
+      padding: 7px 0;
     }
     .mistake-item:last-child { border-bottom: none; }
 
@@ -356,24 +394,24 @@
 </head>
 <body>
 
-  <!-- 摄像头画面与舞台遮罩 -->
+  <!-- 摄像头画面（背景与脸部重度模糊）与舞台遮罩 -->
   <video id="webcam" autoplay playsinline muted></video>
   <div id="stage-overlay"></div>
 
-  <!-- 游戏主画布 -->
+  <!-- 游戏主画布（手部高清显示 + 西瓜 + 炸弹 + 刀光） -->
   <canvas id="gameCanvas"></canvas>
 
   <!-- 顶部 HUD -->
   <div id="hud">
     <div class="hud-box">
       <div>
-        <div style="font-size:11px;color:#bbb;">分数 Score</div>
-        <div class="score-num" id="scoreDisplay">0</div>
+        <div style="font-size:11px;color:#bbb;">得分 (满分100)</div>
+        <div class="score-num" id="scoreDisplay">0 / 100</div>
       </div>
       <div class="combo-badge" id="comboBadge">连击 x2!</div>
       <div style="border-left:1px solid rgba(255,255,255,0.2);padding-left:12px;">
-        <div style="font-size:11px;color:#bbb;">进度</div>
-        <div style="font-size:16px;font-weight:800;" id="progressDisplay">1 / 12</div>
+        <div style="font-size:11px;color:#bbb;">题目进度</div>
+        <div style="font-size:16px;font-weight:800;" id="progressDisplay">1 / 20</div>
       </div>
       <div class="ar-status-pill" id="arStatusPill">🤖 加载手部AI...</div>
     </div>
@@ -382,21 +420,27 @@
       <div class="hearts" id="heartsDisplay">❤️❤️❤️</div>
       <div class="hud-controls">
         <button type="button" class="icon-btn" id="toggleCamBtn" title="开关摄像头">📷 AR: 开</button>
-        <button type="button" class="icon-btn" id="arConfigBtn" title="调节挥手判定速度">⚙️ 挥手设置</button>
+        <button type="button" class="icon-btn" id="arConfigBtn" title="调节定格时长与挥手灵敏度">⚙️ 设置</button>
         <button type="button" class="icon-btn" id="soundBtn" title="音效开关">🔊</button>
         <button type="button" class="icon-btn" id="quitBtn" title="返回菜单">🏠</button>
       </div>
     </div>
   </div>
 
-  <!-- 灵敏度浮动面板 -->
+  <!-- 设置浮动面板 -->
   <div id="ar-settings">
-    <div style="font-weight:700;color:var(--gold);margin-bottom:8px;">✋ AI 手势挥动设置</div>
-    <label style="display:block;margin-bottom:4px;">挥手触发速度要求: <span id="sensVal">标准</span></label>
+    <div style="font-weight:700;color:var(--gold);margin-bottom:8px;">⚙️ 手势与定格设置</div>
+
+    <label style="display:block;margin-bottom:4px;">⏳ 空中定格时长: <span id="freezeVal" style="color:var(--gold);font-weight:700;">4 秒</span></label>
+    <input type="range" id="freezeSlider" min="1" max="9" value="4" style="width:100%;margin-bottom:10px;" />
+
+    <label style="display:block;margin-bottom:4px;">✋ 挥手灵敏度: <span id="sensVal" style="color:#00f5d4;font-weight:700;">标准</span></label>
     <input type="range" id="sensSlider" min="1" max="5" value="3" style="width:100%;" />
-    <div style="font-size:11px;color:#bbb;margin-top:8px;line-height:1.5;">
-      • 系统已开启 <b>纯手部骨骼识别</b>，脸部、头部晃动完全不会误切。<br>
-      • 举起手掌或伸出食指<b>快速挥动</b>即可劈开西瓜（静止不动不会切）。
+
+    <div style="font-size:11.5px;color:#bbb;margin-top:8px;line-height:1.55;">
+      • 西瓜飞到中央后会<b>完全静止定格</b>，不旋转不晃动，方便轻松读题。<br>
+      • 滑块拉到最右（9档）可开启<b>永久定格</b>（直到切中才消失）。<br>
+      • <b>护脸隐私</b>：脸部重度模糊，仅手部高清清晰，横切竖切都灵敏。
     </div>
   </div>
 
@@ -420,39 +464,53 @@
     <div class="card">
       <h1 class="title-main">🍉 AR切西瓜 · 汉语大侠</h1>
       <div class="subtitle">
-        第17课《你看过京剧没有》 · 纯手势识别版 · 最高纪录：<span id="highScoreText" style="color:var(--gold);font-weight:800;">0</span> 分
+        第17课《你看过京剧没有》 · 60题全覆盖 · 最高纪录：<span id="highScoreText" style="color:var(--gold);font-weight:800;">0</span> / 100 分
       </div>
 
       <div class="option-group">
-        <span class="option-label">1. 选择挑战题库 (Tema)</span>
+        <span class="option-label">1. 选择挑战题库 (Tema · 共60题)</span>
         <div class="pill-row" id="topicGroup">
-          <div class="pill active" data-val="all">🔥 全能大乱斗</div>
-          <div class="pill" data-val="vocab">🔤 拼音与生词</div>
-          <div class="pill" data-val="grammar">🧩 语法与挖空</div>
-          <div class="pill" data-val="culture">🎭 课文与文化</div>
+          <div class="pill active" data-val="all">🔥 全能大乱斗 (60题)</div>
+          <div class="pill" data-val="vocab">🔤 生词与汉字 (22题)</div>
+          <div class="pill" data-val="grammar">🧩 语法与句型 (20题)</div>
+          <div class="pill" data-val="culture">🎭 课文与文化 (18题)</div>
         </div>
       </div>
 
       <div class="option-group">
-        <span class="option-label">2. 选择西瓜飞行速度 (Velocidad)</span>
+        <span class="option-label">2. 题量与空中定格节奏 (总分固定 100 分 · 西瓜飞上来后静止定格)</span>
+        <div class="pill-row" id="qCountGroup" style="margin-bottom:8px;">
+          <div class="pill" data-val="10">⚡ 10题快速局 (10分/题)</div>
+          <div class="pill active" data-val="20">📚 20题复习局 (5分/题)</div>
+        </div>
         <div class="pill-row" id="speedGroup">
-          <div class="pill" data-val="slow">🐢 慢速学习</div>
-          <div class="pill active" data-val="normal">🐇 标准挑战</div>
-          <div class="pill" data-val="fast">⚡ 功夫大师</div>
+          <div class="pill" data-val="slow">🐢 慢速（定格6秒）</div>
+          <div class="pill active" data-val="normal">🐇 标准（定格4秒）</div>
+          <div class="pill" data-val="fast">⚡ 快速（定格2.5秒）</div>
+          <div class="pill" data-val="freeze">🧊 永久定格（不掉落）</div>
         </div>
       </div>
 
       <div class="option-group">
-        <span class="option-label">3. 游玩模式 (Modo)</span>
+        <span class="option-label">3. 💣 炸弹机关设置 (Bombas)</span>
+        <div class="pill-row" id="bombGroup">
+          <div class="pill active" data-val="deduct">💣 切到扣1心+10分</div>
+          <div class="pill" data-val="instant">💀 切到直接出局</div>
+          <div class="pill" data-val="off">🕊️ 关闭炸弹</div>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <span class="option-label">4. 游玩模式 (Modo · 摄像头只清晰显示手部，脸部自动模糊)</span>
         <div class="pill-row" id="arModeGroup">
-          <div class="pill active" data-val="ar">✋ 摄像头 AR（仅识别挥手）</div>
-          <div class="pill" data-val="mouse">🖱️ 纯舞台模式（鼠标/触屏）</div>
+          <div class="pill active" data-val="ar">✋ 摄像头 AR（护脸模糊·手部高清）</div>
+          <div class="pill" data-val="mouse">🖱️ 纯舞台模式（鼠标/触屏横竖切）</div>
         </div>
       </div>
 
       <button type="button" class="start-btn" id="startBtn">⚔️ 拔剑！开始切西瓜</button>
-      <div style="font-size:12px;color:#aaa;margin-top:10px;line-height:1.5;">
-        提示：AR 模式采用手部骨骼识别，<b>只认手、不认脸</b>！伸出食指或手掌快速挥动即可切瓜；游戏过程中也全程支持用鼠标按住滑动切瓜。
+      <div style="font-size:12px;color:#aaa;margin-top:8px;line-height:1.5;">
+        贴心设计：西瓜上升后会<b>平稳定格在空中</b>，不旋转不闪动，让你从容读题、看准再横竖劈开！
       </div>
     </div>
   </div>
@@ -463,23 +521,34 @@
       <h1 class="title-main" id="endTitle">🎉 闯关成功！</h1>
       <div class="subtitle" id="endSubtitle">你真是汉语大侠！</div>
 
-      <div style="display:flex;justify-content:space-around;background:rgba(255,255,255,0.06);padding:14px;border-radius:16px;margin-bottom:14px;">
+      <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px;background:rgba(255,255,255,0.06);padding:12px;border-radius:16px;margin-bottom:12px;">
         <div>
-          <div style="font-size:12px;color:#bbb;">最终得分</div>
-          <div style="font-size:30px;font-weight:900;color:var(--gold);" id="finalScore">0</div>
+          <div style="font-size:11px;color:#bbb;">最终得分</div>
+          <div style="font-size:24px;font-weight:900;color:var(--gold);" id="finalScore">0/100</div>
         </div>
         <div>
-          <div style="font-size:12px;color:#bbb;">最高连击</div>
-          <div style="font-size:30px;font-weight:900;color:#ff924c;" id="finalMaxCombo">0</div>
+          <div style="font-size:11px;color:#bbb;">正确率</div>
+          <div style="font-size:24px;font-weight:900;color:#2ec4b6;" id="finalAcc">100%</div>
         </div>
         <div>
-          <div style="font-size:12px;color:#bbb;">正确率</div>
-          <div style="font-size:30px;font-weight:900;color:#2ec4b6;" id="finalAcc">100%</div>
+          <div style="font-size:11px;color:#bbb;">最高连击</div>
+          <div style="font-size:24px;font-weight:900;color:#ff924c;" id="finalMaxCombo">0</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:#bbb;">误切炸弹</div>
+          <div style="font-size:24px;font-weight:900;color:#ff595e;" id="finalBombs">0</div>
         </div>
       </div>
 
+      <div style="text-align:left;margin-bottom:8px;">
+        <label style="font-size:12px;color:var(--gold);font-weight:700;">👤 填写姓名/昵称（复制战绩发给老师或同学）：</label>
+        <input type="text" id="playerNameInput" class="name-input" placeholder="例如：林娜 / Ana（可留空）" maxlength="24" />
+      </div>
+
+      <button type="button" class="copy-btn" id="copyResultBtn">📋 一键复制战绩</button>
+
       <div id="mistakeContainer" style="display:none;">
-        <div style="text-align:left;font-size:14px;font-weight:700;color:#ff8585;">📖 本局错题复习本：</div>
+        <div style="text-align:left;font-size:13.5px;font-weight:700;color:#ff8585;margin-top:12px;">📖 本局错题复习本：</div>
         <div class="mistake-list" id="mistakeList"></div>
       </div>
 
@@ -494,31 +563,23 @@
 
   /**
    * ==========================================
-   * 1. 安全读写本地最高分（防止沙盒环境报错）
+   * 1. 安全读写本地最高分
    * ==========================================
    */
   function getBestScore() {
-    try {
-      return Number(localStorage.getItem('ar_fruit_ch17_best') || 0);
-    } catch (e) {
-      return 0;
-    }
+    try { return Number(localStorage.getItem('ar_fruit_ch17_best_100') || 0); } catch (e) { return 0; }
   }
   function saveBestScore(val) {
-    try {
-      localStorage.setItem('ar_fruit_ch17_best', String(val));
-    } catch (e) {
-      // 忽略沙盒权限限制
-    }
+    try { localStorage.setItem('ar_fruit_ch17_best_100', String(val)); } catch (e) {}
   }
 
   /**
    * ==========================================
-   * 2. 第17课《你看过京剧没有》精选完整题库
+   * 2. 第17课《你看过京剧没有》60题全覆盖题库
    * ==========================================
    */
   const QUESTION_BANK = [
-    // --- 拼音与生词 (vocab) ---
+    // ================== 一、生词、拼音与汉字 (vocab: 22题) ==================
     {
       type: 'vocab',
       tag: '🔤 拼音辨析',
@@ -538,10 +599,10 @@
     {
       type: 'vocab',
       tag: '🔤 拼音辨析',
-      q: '“虽然”的正确拼音是？',
+      q: '“虽然”（aunque）的正确拼音是？',
       options: ['suīrán', 'shuīrán', 'suírán'],
       answer: 0,
-      exp: '“虽然”读作 suīrán（第一声 + 第二声），表示“aunque”。'
+      exp: '“虽然”读作 suīrán（第一声 + 第二声）。'
     },
     {
       type: 'vocab',
@@ -549,7 +610,7 @@
       q: '“寒假”（vacaciones de invierno）怎么读？',
       options: ['hánjià', 'hánjiǎ', 'kánjià'],
       answer: 0,
-      exp: '“寒假”读作 hánjià（注意“假”表示假期时读第四声 jià）。'
+      exp: '“寒假”读作 hánjià（表示假期时“假”读第四声 jià）。'
     },
     {
       type: 'vocab',
@@ -557,7 +618,47 @@
       q: '“小提琴”（violín）的拼音是？',
       options: ['xiǎotíqín', 'xiǎodíqín', 'xiǎotíqíng'],
       answer: 0,
-      exp: '“小提琴”读作 xiǎotíqín，注意是前鼻音 qín。'
+      exp: '“小提琴”读作 xiǎotíqín，注意“琴”是前鼻音 qín。'
+    },
+    {
+      type: 'vocab',
+      tag: '🔤 拼音辨析',
+      q: '“芭蕾舞”（ballet）的正确拼音是？',
+      options: ['bālěiwǔ', 'bāléiwǔ', 'pālěiwǔ'],
+      answer: 0,
+      exp: '“芭蕾舞”读作 bālěiwǔ（第一声 + 第三声 + 第三声）。'
+    },
+    {
+      type: 'vocab',
+      tag: '🔤 拼音辨析',
+      q: '“主角”（protagonista）在课本中的标准拼音是？',
+      options: ['zhǔjué', 'zhǔjiǎo', 'zǔjué'],
+      answer: 0,
+      exp: '课本第172页：主角 zhǔjué。例：两个主角演得好极了。'
+    },
+    {
+      type: 'vocab',
+      tag: '🔤 拼音辨析',
+      q: '“演员”（actor / actriz）的拼音是？',
+      options: ['yǎnyuán', 'yányuán', 'yǎnyún'],
+      answer: 0,
+      exp: '“演员”读作 yǎnyuán。例：京剧演员画一次脸谱需要很长时间。'
+    },
+    {
+      type: 'vocab',
+      tag: '🔤 拼音辨析',
+      q: '“痛苦”（doloroso）的正确拼音是？',
+      options: ['tòngkǔ', 'tòngkū', 'dòngkǔ'],
+      answer: 0,
+      exp: '“痛苦”读作 tòngkǔ。例：他们非常痛苦，黛玉很快就病死了。'
+    },
+    {
+      type: 'vocab',
+      tag: '🔤 拼音辨析',
+      q: '“著名”（famoso）的正确拼音是？',
+      options: ['zhùmíng', 'zùmíng', 'zhùmín'],
+      answer: 0,
+      exp: '“著名”读作 zhùmíng（翘舌音 zh + 后鼻音 míng）。'
     },
     {
       type: 'vocab',
@@ -587,7 +688,7 @@
       type: 'vocab',
       tag: '📖 词义连连看',
       q: '“愿意”的意思是？',
-      options: ['querer; gustar', 'recordar', 'organizar'],
+      options: ['querer; tener gusto', 'recordar', 'organizar'],
       answer: 0,
       exp: '愿意 (yuànyì)：querer; tener gusto en。例：我很愿意陪你看一次。'
     },
@@ -597,7 +698,7 @@
       q: '“好听”（hǎotīng）是什么意思？',
       options: ['agradable al oído', 'agradable a la vista', 'delicioso'],
       answer: 0,
-      exp: '“好 + 听”表示 agradable al oído（悦耳）；好看是 vista，好吃是 delicioso。'
+      exp: '“好+听”表示 agradable al oído（悦耳）；好看是 vista，好吃是 delicioso。'
     },
     {
       type: 'vocab',
@@ -607,15 +708,63 @@
       answer: 0,
       exp: '著名 (zhùmíng)：famoso。例：《红楼梦》是中国著名的古典小说。'
     },
+    {
+      type: 'vocab',
+      tag: '📖 词义连连看',
+      q: '“póster / cartel” 用中文怎么说？',
+      options: ['海报', '脸谱', '面具'],
+      answer: 0,
+      exp: '海报 (hǎibào)：póster。例：你看这张海报，下个月还有芭蕾舞演出。'
+    },
+    {
+      type: 'vocab',
+      tag: '📖 词义连连看',
+      q: '“acompañar” 用中文怎么说？',
+      options: ['陪', '拉', '戴'],
+      answer: 0,
+      exp: '陪 (péi)：acompañar。例：我很愿意陪你看一次。'
+    },
+    {
+      type: 'vocab',
+      tag: '📖 词义连连看',
+      q: '“máscara” 用中文怎么说？',
+      options: ['面具', '脸谱', '服装'],
+      answer: 0,
+      exp: '面具 (miànjù)：máscara。宋华说京剧演员画的是脸谱，不是面具。'
+    },
+    {
+      type: 'vocab',
+      tag: '📖 词义连连看',
+      q: '“recordar” 用中文怎么说？',
+      options: ['记得', '组织', '愿意'],
+      answer: 0,
+      exp: '记得 (jìde)：recordar。例：他们的故事你记得真清楚！'
+    },
+    {
+      type: 'vocab',
+      tag: '✍️ 汉字与偏旁',
+      q: '下面哪个汉字的偏旁是“立字头”（立）？',
+      options: ['意', '华', '虽'],
+      answer: 0,
+      exp: '课本第185页：立字头（立）例字有“音、意”；华是十字底，虽是口字头。'
+    },
+    {
+      type: 'vocab',
+      tag: '✍️ 汉字笔画',
+      q: '基本汉字“良”（liáng, bueno）一共有几画？',
+      options: ['7画', '4画', '10画'],
+      answer: 0,
+      exp: '课本第186页：“良”共有 7 画（7 trazos）。'
+    },
 
-    // --- 语法与挖空 (grammar) ---
+    // ================== 二、语法与句型 (grammar: 20题) ==================
     {
       type: 'grammar',
       tag: '🧩 句子挖空',
       q: '你看过一___《红楼梦》这部小说吗？',
       options: ['遍', '件', '张'],
       answer: 0,
-      exp: '“遍”强调动作从头到尾完整地进行一次；且“小说”的量词是“部”(一部小说)。'
+      exp: '“遍”强调动作从头到尾完整地进行一次；小说量词用“部”。'
     },
     {
       type: 'grammar',
@@ -631,7 +780,7 @@
       q: '听说有的京剧演员还要___面具，是吗？',
       options: ['戴', '穿', '拿'],
       answer: 0,
-      exp: '戴面具 (dài miànjù)：ponerse/llevar máscara。戴帽子、戴眼镜也用“戴”。'
+      exp: '戴面具 (dài miànjù)：llevar máscara。戴帽子、戴眼镜也用“戴”。'
     },
     {
       type: 'grammar',
@@ -639,7 +788,7 @@
       q: '来中国以后，我听___两次音乐会。',
       options: ['过', '了', '着'],
       answer: 0,
-      exp: '助词“过”放在动词后，表示过去的经历（experiencias pasadas）。'
+      exp: '动态助词“过”放在动词后，表示过去的经历（experiencias pasadas）。'
     },
     {
       type: 'grammar',
@@ -655,7 +804,7 @@
       q: '我非常喜欢这___中国古典小说。',
       options: ['部', '首', '场'],
       answer: 0,
-      exp: '“部” (bù) 是电影、小说、文学作品等的专用量词。'
+      exp: '“部” (bù) 是电影、小说、文学作品的专用量词（一部小说）。'
     },
     {
       type: 'grammar',
@@ -679,7 +828,7 @@
       q: '宾语是代词（他）时，哪句正确？',
       options: ['我问过他一次', '我问过一次他', '我一次问过他'],
       answer: 0,
-      exp: '当宾语是人称代词（他/她/我）时，动量补语（一次）一般放在代词后面。'
+      exp: '当宾语是人称代词（他/她/我）时，动量补语（一次）放在代词后面。'
     },
     {
       type: 'grammar',
@@ -687,7 +836,7 @@
       q: '宾语是名词（上海）时，哪句最标准？',
       options: ['林娜去过两次上海', '林娜去上海过两次', '林娜两次去过上海'],
       answer: 0,
-      exp: '教材规则：宾语是名词时，动量补语（两次）放在宾语前：V + 过 + 次数 + 宾语。'
+      exp: '宾语是名词时，动量补语（两次）放在宾语前：V + 过 + 次数 + 宾语。'
     },
     {
       type: 'grammar',
@@ -697,11 +846,83 @@
       answer: 0,
       exp: '“是……的”强调地点：我是在北京学的汉语（宾语可放在“的”后面）。'
     },
+    {
+      type: 'grammar',
+      tag: '⚖️ 否定句式',
+      q: '用“过”表达“没有过某经历”，哪句正确？',
+      options: ['我没看过京剧', '我不看过京剧', '我没看京剧过'],
+      answer: 0,
+      exp: '“过”的否定形式是“没(有) + V + 过 (+ O)”，不能用“不”。'
+    },
+    {
+      type: 'grammar',
+      tag: '⚖️ 疑问句式',
+      q: '用“过”提问“是否去过”，哪句正确？',
+      options: ['你去过国家大剧院没有', '你去国家大剧院过没有', '你没去过国家大剧院吗没有'],
+      answer: 0,
+      exp: '课本第174页：正反疑问句式为“V + 过 + O + 没有？”。'
+    },
+    {
+      type: 'grammar',
+      tag: '🧩 转折连词',
+      q: '“虽然……，但是/可是……”中，“但是/可是”必须放在？',
+      options: ['第二句开头', '第一句句尾', '主语的后面'],
+      answer: 0,
+      exp: '课本第178页：“虽然”可在主语前或后，而“但是/可是”必须放在第二分句开头。'
+    },
+    {
+      type: 'grammar',
+      tag: '🧩 句子挖空',
+      q: '我虽然喜欢西方的油画，___不会画。',
+      options: ['可是', '虽然', '而且'],
+      answer: 0,
+      exp: '前半句用了“虽然”，后半句用“但是/可是”引出转折结果。'
+    },
+    {
+      type: 'grammar',
+      tag: '⚖️ 语法大考验',
+      q: '“他( )学汉语的时间不长，但是学得很好。”可省略哪个词？',
+      options: ['虽然', '但是', '时间'],
+      answer: 0,
+      exp: '课本第178页：有时“虽然”可以省略，只保留“但是/可是”。'
+    },
+    {
+      type: 'grammar',
+      tag: '🧩 “好+V”构词',
+      q: '“好+V”结构中，“好看”的意思是？',
+      options: ['agradable a la vista', 'agradable al oído', 'delicioso'],
+      answer: 0,
+      exp: '课本第173页：好听(al oído)、好看(a la vista)、好吃(delicioso)。'
+    },
+    {
+      type: 'grammar',
+      tag: '🧩 动量补语',
+      q: '“这部小说我又看了两___。”（强调从头到尾看完）',
+      options: ['遍', '下', '件'],
+      answer: 0,
+      exp: '“遍”不仅表示次数，还强调动作从开始到结束的完整过程。'
+    },
+    {
+      type: 'grammar',
+      tag: '⚖️ 语法大考验',
+      q: '宾语是代词“她”时，哪句话语序正确？',
+      options: ['他们找过她几次', '他们找过几次她', '他们找她过几次'],
+      answer: 0,
+      exp: '课本第176页表格：他们到中国以后找过她几次（代词放在频率补语前）。'
+    },
+    {
+      type: 'grammar',
+      tag: '⚖️ 连动句语序',
+      q: '把“过”加入“林娜去国家大剧院看京剧”，哪句正确？',
+      options: ['去国家大剧院看过京剧', '去过国家大剧院看京剧', '去国家大剧院看京剧过'],
+      answer: 0,
+      exp: '课本第174页例句：林娜去国家大剧院看过京剧（“过”在第二个动词后）。'
+    },
 
-    // --- 课文与文化 (culture) ---
+    // ================== 三、课文内容与文化常识 (culture: 18题) ==================
     {
       type: 'culture',
-      tag: '🎭 课文内容',
+      tag: '🎭 课文(一)',
       q: '林娜是在哪儿看的杂技表演？',
       options: ['新华剧院', '国家大剧院', '天安门'],
       answer: 0,
@@ -717,11 +938,11 @@
     },
     {
       type: 'culture',
-      tag: '🎭 文化常识',
+      tag: '🎭 四大名著',
       q: '下面哪部【不是】中国四大名著？',
       options: ['《梁祝》', '《西游记》', '《水浒传》'],
       answer: 0,
-      exp: '四大名著：《三国演义》《水浒传》《西游记》《红楼梦》。《梁祝》是民间传说/越剧/小提琴曲。'
+      exp: '四大名著：《三国演义》《水浒传》《西游记》《红楼梦》。《梁祝》是民间传说与越剧/小提琴曲。'
     },
     {
       type: 'culture',
@@ -746,6 +967,102 @@
       options: ['越剧', '京剧', '评剧'],
       answer: 0,
       exp: '1959年，作曲家根据越剧（Ópera Yueju）《梁祝》创作了小提琴协奏曲。'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 课文(一)',
+      q: '宋华有两张星期六晚上的京剧票，在哪个剧院演？',
+      options: ['国家大剧院', '新华剧院', '长城剧院'],
+      answer: 0,
+      exp: '课文(一)：林娜去天安门时看到过国家大剧院，宋华约她去那儿看京剧《红楼梦》。'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 课文(一)',
+      q: '林娜看过英语版的《红楼梦》，她觉得小说怎么样？',
+      options: ['爱情故事非常感人', '音乐特别好听', '故事很痛苦不好看'],
+      answer: 0,
+      exp: '林娜说：“很喜欢，我觉得小说里的爱情故事非常感人。”'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 课文(二)',
+      q: '虽然林娜没听懂京剧唱的内容，但她觉得京剧音乐？',
+      options: ['特别好听', '不太好听', '跟小提琴一样'],
+      answer: 0,
+      exp: '林娜说：“虽然他们唱的我没听懂，但是我觉得京剧的音乐特别好听。”'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 课文(二)',
+      q: '林娜看到一张海报，下个月剧院还有什么演出？',
+      options: ['芭蕾舞', '杂技', '音乐会'],
+      answer: 0,
+      exp: '林娜：“你看这张海报，下个月这儿还有芭蕾舞的演出。”'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 课文(二)',
+      q: '林娜小时候学过芭蕾舞，一共学了多长时间？',
+      options: ['三年', '两年', '五年'],
+      answer: 0,
+      exp: '林娜：“小时候我学过芭蕾舞，学了三年。”'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 课文(二)',
+      q: '林娜想今年寒假回国时，把什么乐器带来学《梁祝》？',
+      options: ['小提琴', '钢琴', '二胡'],
+      answer: 0,
+      exp: '林娜想把小提琴带来，学一学中国的小提琴名曲《梁祝》。'
+    },
+    {
+      type: 'culture',
+      tag: '📖 阅读理解 I',
+      q: '阅读中，林娜今天在国家大剧院看的是哪出京剧？',
+      options: ['《黛玉葬花》', '《花木兰》', '《女驸马》'],
+      answer: 0,
+      exp: '课本第182页阅读I：今天她在国家大剧院看了京剧表演《黛玉葬花》。'
+    },
+    {
+      type: 'culture',
+      tag: '📖 阅读理解 II',
+      q: '故事中，祝英台为什么要穿男孩子的衣服去上学？',
+      options: ['女孩不能和男孩一起学', '她喜欢男孩子的衣服', '老师要求大家这样穿'],
+      answer: 0,
+      exp: '课本第183页：中国古代时女孩子不能跟男孩子在一起学习，所以她穿男装上学。'
+    },
+    {
+      type: 'culture',
+      tag: '📖 阅读理解 II',
+      q: '梁山伯和祝英台在学校里一起学习了几年？',
+      options: ['三年', '一年', '十年'],
+      answer: 0,
+      exp: '课本第183页：他们在一起学习了三年，梁山伯也不知道祝英台是一个女生。'
+    },
+    {
+      type: 'culture',
+      tag: '📚 文学常识',
+      q: '中国古典名著《红楼梦》的作者是谁？',
+      options: ['曹雪芹', '罗贯中', '吴承恩'],
+      answer: 0,
+      exp: '课本第179页补充词语：曹雪芹 (Cáo Xuěqín)，《红楼梦》的作者。'
+    },
+    {
+      type: 'culture',
+      tag: '🎭 文化知识',
+      q: '在北方最受尊重的三大传统戏曲是京剧、评剧和？',
+      options: ['豫剧', '越剧', '黄梅戏'],
+      answer: 0,
+      exp: '课本第188页：京剧、评剧和豫剧在北方很受欢迎；越剧和黄梅戏在南方很受欢迎。'
+    },
+    {
+      type: 'culture',
+      tag: '📜 趣味谚语',
+      q: '谚语“一寸光阴一寸金”的下一句是？',
+      options: ['寸金难买寸光阴', '学海无涯苦作舟', '梅花香自苦寒来'],
+      answer: 0,
+      exp: '课本第189页：一寸光阴一寸金，寸金难买寸光阴（珍惜时间）。'
     }
   ];
 
@@ -776,12 +1093,12 @@
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(160, this.ctx.currentTime + 0.12);
+        osc.frequency.setValueAtTime(540, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(160, this.ctx.currentTime + 0.11);
         gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.11);
         osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(); osc.stop(this.ctx.currentTime + 0.12);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.11);
       } catch (e) {}
     }
     playCorrect(combo = 1) {
@@ -817,6 +1134,35 @@
         osc.start(now); osc.stop(now + 0.35);
       } catch (e) {}
     }
+    playExplosion() {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const oscGain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+        oscGain.gain.setValueAtTime(0.32, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.connect(oscGain); oscGain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.55);
+
+        const bufferSize = this.ctx.sampleRate * 0.45;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.28, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        noise.connect(noiseGain); noiseGain.connect(this.ctx.destination);
+        noise.start(now);
+      } catch (e) {}
+    }
     playThrow() {
       if (!this.enabled || !this.ctx) return;
       try {
@@ -825,11 +1171,11 @@
         const gain = this.ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(180, now);
-        osc.frequency.exponentialRampToValueAtTime(420, now + 0.16);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.frequency.exponentialRampToValueAtTime(360, now + 0.14);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
         osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.16);
+        osc.start(now); osc.stop(now + 0.14);
       } catch (e) {}
     }
   }
@@ -855,7 +1201,10 @@
 
   const config = {
     topic: 'all',
+    qCount: 20,
     speed: 'normal',
+    freezeSeconds: 4.0, // 默认定格 4 秒
+    bombMode: 'deduct', // 'deduct' | 'instant' | 'off'
     useAR: true,
     sensitivity: 3
   };
@@ -866,6 +1215,7 @@
     combo: 0,
     maxCombo: 0,
     lives: 3,
+    bombHits: 0,
     correctCount: 0,
     totalAnswered: 0,
     questions: [],
@@ -873,9 +1223,11 @@
     currentQ: null,
     mistakes: [],
     phase: 'IDLE',
-    phaseTimer: 0,
+    phaseTimer: 0, // 秒
     melons: [],
+    bombs: [],
     halves: [],
+    slashFlashes: [],
     particles: [],
     floatTexts: [],
     mouseTrail: [],
@@ -885,7 +1237,10 @@
     camStream: null,
     isPointerDown: false,
     lastPointer: null,
-    lastSwipeSound: 0
+    lastSwipeSound: 0,
+    shakeTimer: 0,
+    lastFrameTime: 0,
+    lastHintText: ''
   };
 
   let mpHands = null;
@@ -896,24 +1251,59 @@
 
   /**
    * ==========================================
-   * 5. 菜单与按钮事件绑定
+   * 5. 菜单与设置事件绑定
    * ==========================================
    */
-  function setupPills(groupId, key) {
+  function syncFreezeSliderUI() {
+    const slider = document.getElementById('freezeSlider');
+    const label = document.getElementById('freezeVal');
+    if (config.freezeSeconds === Infinity) {
+      slider.value = 9;
+      label.textContent = '永久定格';
+    } else {
+      slider.value = Math.min(8, Math.max(1, Math.round(config.freezeSeconds)));
+      label.textContent = `${config.freezeSeconds} 秒`;
+    }
+  }
+
+  function setupPills(groupId, key, onChange) {
     const group = document.getElementById(groupId);
     group.querySelectorAll('.pill').forEach(p => {
       p.addEventListener('click', () => {
         group.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
         p.classList.add('active');
-        config[key] = p.dataset.val === 'ar' ? true : (p.dataset.val === 'mouse' ? false : p.dataset.val);
+        if (onChange) onChange(p.dataset.val);
+        else config[key] = p.dataset.val;
       });
     });
   }
   setupPills('topicGroup', 'topic');
-  setupPills('speedGroup', 'speed');
-  setupPills('arModeGroup', 'useAR');
+  setupPills('qCountGroup', 'qCount', v => { config.qCount = Number(v); });
+  setupPills('speedGroup', 'speed', v => {
+    config.speed = v;
+    const map = { slow: 6.0, normal: 4.0, fast: 2.5, freeze: Infinity };
+    config.freezeSeconds = map[v] ?? 4.0;
+    syncFreezeSliderUI();
+  });
+  setupPills('bombGroup', 'bombMode');
+  setupPills('arModeGroup', 'useAR', v => { config.useAR = (v === 'ar'); });
 
+  syncFreezeSliderUI();
   document.getElementById('highScoreText').textContent = getBestScore();
+
+  document.getElementById('freezeSlider').addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    if (val >= 9) {
+      config.freezeSeconds = Infinity;
+      document.getElementById('freezeVal').textContent = '永久定格';
+    } else {
+      config.freezeSeconds = val;
+      document.getElementById('freezeVal').textContent = `${val} 秒`;
+    }
+    // 同步更新正在空中悬停的西瓜定格时间
+    state.melons.forEach(m => { m.freezeRemaining = config.freezeSeconds; });
+    state.bombs.forEach(b => { b.freezeRemaining = config.freezeSeconds; });
+  });
 
   document.getElementById('sensSlider').addEventListener('input', (e) => {
     config.sensitivity = Number(e.target.value);
@@ -932,11 +1322,8 @@
   });
 
   document.getElementById('toggleCamBtn').addEventListener('click', async () => {
-    if (state.camStream) {
-      stopCamera();
-    } else {
-      await startCamera();
-    }
+    if (state.camStream) stopCamera();
+    else await startCamera();
   });
 
   document.getElementById('quitBtn').addEventListener('click', () => endGame(true));
@@ -947,10 +1334,81 @@
     document.getElementById('startScreen').style.display = 'flex';
     stopCamera();
   });
+  document.getElementById('copyResultBtn').addEventListener('click', copyBattleReport);
 
   /**
    * ==========================================
-   * 6. 动态加载手部 AI（不阻塞页面，带双源回退）
+   * 6. 复制战绩功能
+   * ==========================================
+   */
+  function buildBattleReport() {
+    const name = (document.getElementById('playerNameInput').value || '').trim();
+    const topicNames = {
+      all: '全能大乱斗',
+      vocab: '生词与汉字',
+      grammar: '语法与句型',
+      culture: '课文与文化'
+    };
+    const acc = state.totalAnswered > 0 ? Math.round((state.correctCount / state.totalAnswered) * 100) : 0;
+
+    let lines = [
+      '🍉【AR切西瓜 · 汉语大侠】第17课《你看过京剧没有》战绩',
+      name ? `👤 侠客：${name}` : null,
+      `📚 挑战题库：${topicNames[config.topic]} (${state.questions.length}题)`,
+      `🏆 最终得分：${state.score} / 100 分`,
+      `✅ 答对题数：${state.correctCount} / ${state.questions.length} (${acc}%)`,
+      `🔥 最高连击：${state.maxCombo} 连击`,
+      config.bombMode !== 'off' ? `💣 误切炸弹：${state.bombHits} 次` : null
+    ].filter(Boolean);
+
+    if (state.mistakes.length > 0) {
+      lines.push('');
+      lines.push('📖 本局待复习错题：');
+      state.mistakes.slice(0, 5).forEach((m, i) => {
+        lines.push(`${i + 1}. ${m.q} -> 正解：【${m.correct}】`);
+      });
+      if (state.mistakes.length > 5) {
+        lines.push(`（另有 ${state.mistakes.length - 5} 道错题请在游戏错题本查看）`);
+      }
+    } else if (state.lives > 0 && state.correctCount === state.questions.length) {
+      lines.push('🌟 全对无失误！完美通关！');
+    }
+
+    return lines.join('\n');
+  }
+
+  async function copyBattleReport() {
+    const text = buildBattleReport();
+    const btn = document.getElementById('copyResultBtn');
+    let ok = false;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    if (ok) {
+      btn.textContent = '✅ 战绩已复制！快发给老师或同学吧';
+      setTimeout(() => { btn.textContent = '📋 一键复制战绩'; }, 2600);
+    } else {
+      window.prompt('浏览器限制自动复制，请手动全选复制战绩：', text);
+    }
+  }
+
+  /**
+   * ==========================================
+   * 7. 动态加载手部 AI（护脸模糊 + 手部高清）
    * ==========================================
    */
   function setARStatus(text, isError = false) {
@@ -1021,8 +1479,8 @@
       mpHands.setOptions({
         maxNumHands: 2,
         modelComplexity: 1,
-        minDetectionConfidence: 0.65,
-        minTrackingConfidence: 0.60
+        minDetectionConfidence: 0.62,
+        minTrackingConfidence: 0.58
       });
       mpHands.onResults(onHandResults);
       mpReady = true;
@@ -1048,36 +1506,46 @@
   function onHandResults(results) {
     mpBusy = false;
     if (!state.camStream || !state.running) return;
-    setARStatus('✋ 手部AI已就绪（忽略人脸）');
+    setARStatus('✋ 护脸模糊已开启 · 手部高清追踪中');
 
     state.detectedHands = [];
     const landmarksList = results.multiHandLandmarks || [];
-    const minSwipeMap = [0, 34, 24, 15, 9, 4];
-    const minSwipeDist = minSwipeMap[config.sensitivity] || 15;
+    const minSwipeMap = [0, 30, 20, 12, 7, 3.5];
+    const minSwipeDist = minSwipeMap[config.sensitivity] || 12;
 
     for (let i = 0; i < 2; i++) {
       if (i < landmarksList.length) {
         const lms = landmarksList[i];
         const screenPts = lms.map(mapLandmarkToScreen);
         const tip = screenPts[8];
+        const mid = screenPts[12];
         const palm = screenPts[9];
         const prev = state.handPrev[i];
 
         let slashing = false;
         if (prev) {
           const tipDist = Math.hypot(tip.x - prev.tipX, tip.y - prev.tipY);
+          const midDist = Math.hypot(mid.x - prev.midX, mid.y - prev.midY);
           const palmDist = Math.hypot(palm.x - prev.palmX, palm.y - prev.palmY);
-          if (Math.max(tipDist, palmDist) >= minSwipeDist) {
+
+          if (Math.max(tipDist, midDist, palmDist) >= minSwipeDist) {
             slashing = true;
-            addTrailPoint(state.handTrails[i], tip.x, tip.y, true);
+            const lead = tipDist >= midDist ? tip : mid;
+            addTrailPoint(state.handTrails[i], lead.x, lead.y, true);
+
             if (state.phase === 'FLYING') {
               checkSegmentHit(prev.tipX, prev.tipY, tip.x, tip.y) ||
+              checkSegmentHit(prev.midX, prev.midY, mid.x, mid.y) ||
               checkSegmentHit(prev.palmX, prev.palmY, palm.x, palm.y);
             }
           }
         }
-        state.handPrev[i] = { tipX: tip.x, tipY: tip.y, palmX: palm.x, palmY: palm.y };
-        state.detectedHands.push({ points: screenPts, tip, palm, slashing });
+        state.handPrev[i] = {
+          tipX: tip.x, tipY: tip.y,
+          midX: mid.x, midY: mid.y,
+          palmX: palm.x, palmY: palm.y
+        };
+        state.detectedHands.push({ points: screenPts, tip, mid, palm, slashing });
       } else {
         state.handPrev[i] = null;
       }
@@ -1136,15 +1604,15 @@
 
   /**
    * ==========================================
-   * 7. 碰撞检测与鼠标/触屏控制
+   * 8. 全方向碰撞检测（横切、竖切、斜切）
    * ==========================================
    */
   function addTrailPoint(trailArr, x, y, fromAR = false) {
     const last = trailArr[trailArr.length - 1];
     if (last) {
       const dist = Math.hypot(x - last.x, y - last.y);
-      if (dist < 4) return;
-      if (dist > 45 && Date.now() - state.lastSwipeSound > 160) {
+      if (dist < 3) return;
+      if (dist > 40 && Date.now() - state.lastSwipeSound > 160) {
         sfx.playSwipe();
         state.lastSwipeSound = Date.now();
       }
@@ -1153,18 +1621,20 @@
     if (trailArr.length > 16) trailArr.shift();
   }
 
-  function segmentIntersectsMelon(x1, y1, x2, y2, m) {
-    const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 14));
-    const halfW = (m.boxW || m.r * 2) / 2 + 12;
-    const halfH = (m.boxH || m.r * 2) / 2 + 12;
+  function segmentIntersectsTarget(x1, y1, x2, y2, obj) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(1, Math.ceil(dist / 12));
+    const pad = 16;
+    const halfW = (obj.boxW || obj.r * 2) / 2 + pad;
+    const halfH = Math.max(obj.r, (obj.boxH || obj.r * 2) / 2) + pad;
 
     for (let s = 0; s <= steps; s++) {
       const t = s / steps;
       const px = x1 + (x2 - x1) * t;
       const py = y1 + (y2 - y1) * t;
-      const dx = px - m.x;
-      const dy = py - m.y;
-      if (dx * dx + dy * dy <= (m.r + 12) * (m.r + 12) ||
+      const dx = px - obj.x;
+      const dy = py - obj.y;
+      if (dx * dx + dy * dy <= (obj.r + pad) * (obj.r + pad) ||
           (Math.abs(dx) <= halfW && Math.abs(dy) <= halfH)) {
         return true;
       }
@@ -1174,10 +1644,20 @@
 
   function checkSegmentHit(x1, y1, x2, y2) {
     if (!state.running || state.phase !== 'FLYING') return false;
+    const slashAngle = (x1 === x2 && y1 === y2) ? 0 : Math.atan2(y2 - y1, x2 - x1);
+
+    for (let b of state.bombs) {
+      if (b.sliced || b.spawnGuard > 0) continue;
+      if (segmentIntersectsTarget(x1, y1, x2, y2, b)) {
+        sliceBomb(b, slashAngle);
+        return true;
+      }
+    }
+
     for (let m of state.melons) {
       if (m.sliced || m.spawnGuard > 0) continue;
-      if (segmentIntersectsMelon(x1, y1, x2, y2, m)) {
-        sliceMelon(m);
+      if (segmentIntersectsTarget(x1, y1, x2, y2, m)) {
+        sliceMelon(m, slashAngle);
         return true;
       }
     }
@@ -1207,7 +1687,7 @@
 
   /**
    * ==========================================
-   * 8. 游戏流程控制
+   * 9. 游戏流程控制（平稳上升 + 空中定格）
    * ==========================================
    */
   function shuffle(arr) {
@@ -1219,6 +1699,13 @@
     return a;
   }
 
+  function setHintText(txt) {
+    if (state.lastHintText !== txt) {
+      state.lastHintText = txt;
+      document.getElementById('qHint').textContent = txt;
+    }
+  }
+
   async function startGame() {
     sfx.init();
     document.getElementById('startScreen').style.display = 'none';
@@ -1228,7 +1715,7 @@
     document.getElementById('ar-settings').style.display = 'none';
 
     if (config.useAR) {
-      startCamera(); // 异步启动，不阻塞进入游戏
+      startCamera();
     } else {
       stopCamera();
     }
@@ -1237,25 +1724,32 @@
     if (config.topic !== 'all') {
       pool = QUESTION_BANK.filter(q => q.type === config.topic);
     }
-    const selected = shuffle(pool).slice(0, 12);
+    const count = Math.min(config.qCount, pool.length);
+    const selected = shuffle(pool).slice(0, count);
 
     state.running = true;
     state.score = 0;
     state.combo = 0;
     state.maxCombo = 0;
     state.lives = 3;
+    state.bombHits = 0;
     state.correctCount = 0;
     state.totalAnswered = 0;
     state.questions = selected;
     state.qIndex = 0;
     state.mistakes = [];
     state.melons = [];
+    state.bombs = [];
     state.halves = [];
+    state.slashFlashes = [];
     state.particles = [];
     state.floatTexts = [];
     state.mouseTrail = [];
     state.handTrails = [[], []];
     state.handPrev = [null, null];
+    state.shakeTimer = 0;
+    state.lastFrameTime = performance.now();
+    state.lastHintText = '';
 
     updateHUD();
     loadNextQuestion();
@@ -1271,12 +1765,13 @@
     const q = state.questions[state.qIndex];
     state.currentQ = q;
     state.phase = 'PRE_LAUNCH';
-    state.phaseTimer = 50;
+    state.phaseTimer = 0.65; // 先读题 0.65 秒
     state.melons = [];
+    state.bombs = [];
 
     document.getElementById('qCategory').textContent = q.tag;
     document.getElementById('qText').textContent = q.q;
-    document.getElementById('qHint').textContent = '准备读题，西瓜即将发射！';
+    setHintText('请先看题目，西瓜即将平稳升起并定格…');
     document.getElementById('feedback-toast').style.display = 'none';
     updateHUD();
   }
@@ -1284,9 +1779,8 @@
   function launchMelons() {
     const q = state.currentQ;
     state.phase = 'FLYING';
-    document.getElementById('qHint').textContent = config.useAR
-      ? '✋ 挥手或按住鼠标划过正确答案！'
-      : '⚔️ 按住鼠标或手指划过正确答案！';
+    state.melons = [];
+    state.bombs = [];
     sfx.playThrow();
 
     const indexedOpts = q.options.map((text, idx) => ({
@@ -1296,93 +1790,197 @@
     const shuffledOpts = shuffle(indexedOpts);
     const isGoldenRound = Math.random() < 0.22;
 
-    const speedMap = {
-      slow:   { grav: 0.14, peakBase: 0.34 },
-      normal: { grav: 0.21, peakBase: 0.29 },
-      fast:   { grav: 0.30, peakBase: 0.25 }
-    };
-    const sp = speedMap[config.speed];
+    // 温和顺滑的上升加速度（到达目标高度后立即完全静止定格，不晃不转）
+    const riseGrav = config.speed === 'fast' ? 0.34 : 0.24;
+    const r = Math.max(50, Math.min(68, W * 0.062));
+    const spawnBomb = config.bombMode !== 'off' && (state.qIndex >= 1 && Math.random() < 0.65);
 
-    const slots = [0.19, 0.50, 0.81];
-    const peakOffsets = [0.02, -0.04, 0.04];
-    const r = Math.max(52, Math.min(72, W * 0.068));
+    if (spawnBomb) {
+      // 4个目标采用错落两排固定位置，彻底杜绝重叠和眼花
+      const layout4 = shuffle([
+        { x: 0.16, y: 0.47 },
+        { x: 0.39, y: 0.65 },
+        { x: 0.61, y: 0.47 },
+        { x: 0.84, y: 0.65 }
+      ]);
 
-    shuffledOpts.forEach((opt, i) => {
-      const startX = W * slots[i] + (Math.random() - 0.5) * (W * 0.03);
-      const startY = H + r + 25 + i * 22;
-      const targetPeakY = H * (sp.peakBase + peakOffsets[i]);
-      const riseDist = startY - targetPeakY;
-      const vy = -Math.sqrt(2 * sp.grav * riseDist);
-      const vx = (W * slots[i] - startX) * 0.01;
+      shuffledOpts.forEach((opt, i) => {
+        const pos = layout4[i];
+        const startX = W * pos.x;
+        const startY = H + r + 30;
+        const targetY = H * pos.y;
+        const vy = -Math.sqrt(2 * riseGrav * (startY - targetY));
 
-      state.melons.push({
-        x: startX,
-        y: startY,
-        vx,
-        vy,
-        grav: sp.grav,
-        r,
-        boxW: r * 2,
-        boxH: 54,
-        rot: (Math.random() - 0.5) * 0.25,
-        vRot: (Math.random() - 0.5) * 0.022,
-        text: opt.text,
-        isCorrect: opt.isCorrect,
-        golden: isGoldenRound && opt.isCorrect,
-        sliced: false,
-        spawnGuard: 20
+        state.melons.push({
+          x: startX, y: startY,
+          vx: 0, vy, grav: riseGrav, r,
+          targetY,
+          hoverState: 'RISING',
+          freezeRemaining: config.freezeSeconds,
+          boxW: r * 2, boxH: 54,
+          rot: 0, vRot: 0,
+          text: opt.text,
+          isCorrect: opt.isCorrect,
+          golden: isGoldenRound && opt.isCorrect,
+          sliced: false,
+          spawnGuard: 0.22
+        });
       });
+
+      const bPos = layout4[3];
+      const br = Math.max(40, Math.min(52, W * 0.048));
+      const bStartX = W * bPos.x;
+      const bStartY = H + br + 30;
+      const bTargetY = H * bPos.y;
+      const bVy = -Math.sqrt(2 * riseGrav * (bStartY - bTargetY));
+
+      state.bombs.push({
+        x: bStartX, y: bStartY,
+        vx: 0, vy: bVy, grav: riseGrav, r: br,
+        targetY: bTargetY,
+        hoverState: 'RISING',
+        freezeRemaining: config.freezeSeconds,
+        boxW: br * 2, boxH: br * 2,
+        rot: 0, vRot: 0,
+        sliced: false,
+        spawnGuard: 0.25
+      });
+    } else {
+      // 3个西瓜整齐排列在屏幕中段（略微错落或齐平，清晰好读）
+      const layout3 = [
+        { x: 0.19, y: 0.56 },
+        { x: 0.50, y: 0.48 },
+        { x: 0.81, y: 0.56 }
+      ];
+
+      shuffledOpts.forEach((opt, i) => {
+        const pos = layout3[i];
+        const startX = W * pos.x;
+        const startY = H + r + 30;
+        const targetY = H * pos.y;
+        const vy = -Math.sqrt(2 * riseGrav * (startY - targetY));
+
+        state.melons.push({
+          x: startX, y: startY,
+          vx: 0, vy, grav: riseGrav, r,
+          targetY,
+          hoverState: 'RISING',
+          freezeRemaining: config.freezeSeconds,
+          boxW: r * 2, boxH: 54,
+          rot: 0, vRot: 0,
+          text: opt.text,
+          isCorrect: opt.isCorrect,
+          golden: isGoldenRound && opt.isCorrect,
+          sliced: false,
+          spawnGuard: 0.22
+        });
+      });
+    }
+  }
+
+  function sliceBomb(bomb, slashAngle) {
+    bomb.sliced = true;
+    state.bombHits++;
+    state.combo = 0;
+    state.shakeTimer = 0.32;
+    sfx.playExplosion();
+
+    state.slashFlashes.push({ x: bomb.x, y: bomb.y, angle: slashAngle, len: bomb.r * 3.2, life: 1.0, color: '#ff595e' });
+    spawnSplash(bomb.x, bomb.y, '#ff595e', 26);
+    spawnSplash(bomb.x, bomb.y, '#ffca3a', 22);
+    spawnSplash(bomb.x, bomb.y, '#444444', 16);
+
+    if (config.bombMode === 'instant') {
+      state.lives = 0;
+      state.score = Math.max(0, state.score - 10);
+      addFloatText(bomb.x, bomb.y - 20, '💥 切到炸弹！直接出局！', '#ff4d4d', 32);
+      state.phase = 'ROUND_END';
+      state.phaseTimer = 0.9;
+      releaseAllItems();
+    } else {
+      state.lives = Math.max(0, state.lives - 1);
+      state.score = Math.max(0, state.score - 10);
+      addFloatText(bomb.x, bomb.y - 20, '💣 轰！-1❤️ -10分', '#ff595e', 30);
+
+      if (state.lives <= 0) {
+        state.phase = 'ROUND_END';
+        state.phaseTimer = 0.9;
+        releaseAllItems();
+      }
+    }
+    updateHUD();
+  }
+
+  function releaseAllItems() {
+    state.melons.forEach(m => {
+      if (!m.sliced) { m.hoverState = 'FALLING'; m.vy = Math.max(m.vy, 3); m.grav = 0.42; }
+    });
+    state.bombs.forEach(b => {
+      if (!b.sliced) { b.hoverState = 'FALLING'; b.vy = Math.max(b.vy, 3); b.grav = 0.42; }
     });
   }
 
-  function sliceMelon(melon) {
+  function sliceMelon(melon, slashAngle = 0) {
     melon.sliced = true;
     state.phase = 'ROUND_END';
     state.totalAnswered++;
 
+    state.slashFlashes.push({
+      x: melon.x,
+      y: melon.y,
+      angle: slashAngle,
+      len: melon.r * 3.2,
+      life: 1.0,
+      color: melon.golden ? '#ffd166' : '#ffffff'
+    });
+
+    const nx = -Math.sin(slashAngle);
+    const ny = Math.cos(slashAngle);
+
     for (let dir of [-1, 1]) {
       state.halves.push({
-        x: melon.x + dir * 12,
-        y: melon.y,
-        vx: melon.vx + dir * (3 + Math.random() * 2),
-        vy: melon.vy - 2,
-        grav: 0.35,
+        x: melon.x + nx * dir * 8,
+        y: melon.y + ny * dir * 8,
+        vx: nx * dir * 4.2,
+        vy: ny * dir * 4.2 - 1.5,
+        grav: 0.34,
         r: melon.r,
-        rot: melon.rot,
-        vRot: dir * 0.08,
+        sliceAngle: slashAngle,
+        rot: 0,
+        vRot: dir * 0.065,
         side: dir,
         golden: melon.golden,
         alpha: 1
       });
     }
 
-    state.melons.forEach(m => {
-      if (!m.sliced) {
-        m.vy = Math.max(m.vy, 3);
-        m.grav = 0.45;
-      }
-    });
+    releaseAllItems();
+
+    const ptsPerQ = Math.round(100 / state.questions.length);
 
     if (melon.isCorrect) {
       state.correctCount++;
       state.combo++;
       if (state.combo > state.maxCombo) state.maxCombo = state.combo;
 
-      const basePts = melon.golden ? 200 : 100;
-      const comboBonus = (state.combo - 1) * 25;
-      const gained = basePts + comboBonus;
-      state.score += gained;
+      const bonus = melon.golden ? 2 : 0;
+      const before = state.score;
+      state.score = Math.min(100, state.score + ptsPerQ + bonus);
+      const actualGain = state.score - before;
 
       sfx.playCorrect(state.combo);
       spawnSplash(melon.x, melon.y, melon.golden ? '#ffd166' : '#ff4d5a', 28);
 
-      const label = melon.golden ? `🌟 金西瓜 +${gained}!` : (state.combo >= 2 ? `🔥 ${state.combo}连击 +${gained}!` : `✅ +${gained}`);
-      addFloatText(melon.x, melon.y - 24, label, melon.golden ? '#ffd166' : '#70e000', 30);
+      const comboText = state.combo >= 2 ? `🔥${state.combo}连击 ` : '';
+      const label = melon.golden
+        ? `🌟 金西瓜 ${comboText}+${actualGain}分`
+        : `✅ ${comboText}+${actualGain}分`;
+      addFloatText(melon.x, melon.y - 24, label, melon.golden ? '#ffd166' : '#70e000', 28);
 
-      state.phaseTimer = 52;
+      state.phaseTimer = 0.85;
     } else {
       state.combo = 0;
-      state.lives--;
+      state.lives = Math.max(0, state.lives - 1);
       sfx.playWrong();
       spawnSplash(melon.x, melon.y, '#7b2cbf', 22);
       addFloatText(melon.x, melon.y - 24, '❌ 切错啦！-1❤️', '#ff595e', 28);
@@ -1399,7 +1997,7 @@
       document.getElementById('toastDesc').textContent = state.currentQ.exp;
       toast.style.display = 'block';
 
-      state.phaseTimer = 140;
+      state.phaseTimer = 2.3;
     }
 
     updateHUD();
@@ -1407,7 +2005,7 @@
   }
 
   function updateHUD() {
-    document.getElementById('scoreDisplay').textContent = state.score;
+    document.getElementById('scoreDisplay').textContent = `${state.score} / 100`;
     document.getElementById('progressDisplay').textContent = `${Math.min(state.qIndex + 1, state.questions.length)} / ${state.questions.length}`;
 
     const comboEl = document.getElementById('comboBadge');
@@ -1448,15 +2046,18 @@
     endScreen.style.display = 'flex';
 
     const won = state.lives > 0;
-    document.getElementById('endTitle').textContent = won ? '🏆 恭喜通关！汉语大侠！' : '💥 红心耗尽，再接再厉！';
+    document.getElementById('endTitle').textContent = won ? '🏆 恭喜通关！汉语大侠！' : '💥 闯关结束，再接再厉！';
     document.getElementById('endSubtitle').textContent = won
-      ? '你已经掌握了第17课《你看过京剧没有》的核心知识！'
-      : '别灰心，看看下面的错题解析，再来挑战一次！';
+      ? '第17课《你看过京剧没有》复习达成！快复制战绩分享吧！'
+      : '查看下面的错题本复习一下，再来挑战满分100分！';
 
-    document.getElementById('finalScore').textContent = state.score;
+    document.getElementById('finalScore').textContent = `${state.score}/100`;
     document.getElementById('finalMaxCombo').textContent = state.maxCombo;
+    document.getElementById('finalBombs').textContent = state.bombHits;
     const acc = state.totalAnswered > 0 ? Math.round((state.correctCount / state.totalAnswered) * 100) : 0;
     document.getElementById('finalAcc').textContent = `${acc}%`;
+
+    document.getElementById('copyResultBtn').textContent = '📋 一键复制战绩';
 
     const mBox = document.getElementById('mistakeContainer');
     const mList = document.getElementById('mistakeList');
@@ -1476,13 +2077,42 @@
 
   /**
    * ==========================================
-   * 9. 视觉绘制（单行超大文字 + 手部骨骼可视化）
+   * 10. 视觉绘制（清晰手部抠像 + 静止定格西瓜与炸弹）
    * ==========================================
    */
+  function drawUnblurredHandsVideo() {
+    if (!state.camStream || video.readyState < 2 || state.detectedHands.length === 0) return;
+
+    const vw = video.videoWidth || 1280;
+    const vh = video.videoHeight || 720;
+    const scale = Math.max(W / vw, H / vh);
+    const rw = vw * scale;
+    const rh = vh * scale;
+    const ox = (rw - W) / 2;
+    const oy = (rh - H) / 2;
+
+    ctx.save();
+    ctx.beginPath();
+    for (const hand of state.detectedHands) {
+      const pts = hand.points;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const rad = (i === 0 || i === 5 || i === 9 || i === 13 || i === 17) ? 42 : 28;
+        ctx.moveTo(p.x + rad, p.y);
+        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+      }
+    }
+    ctx.clip();
+    ctx.translate(W, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, -ox, -oy, rw, rh);
+    ctx.restore();
+  }
+
   function spawnSplash(x, y, color, count) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 2 + Math.random() * 8;
+      const speed = 2 + Math.random() * 8.5;
       state.particles.push({
         x, y,
         vx: Math.cos(angle) * speed,
@@ -1499,14 +2129,68 @@
     state.floatTexts.push({ x, y, vy: -1.8, text, color, size, life: 1.0 });
   }
 
+  function drawBomb(b) {
+    ctx.save();
+    ctx.translate(b.x, b.y);
+
+    // 柔和稳态红光（不再高频刺眼闪动）
+    ctx.shadowColor = 'rgba(255, 65, 65, 0.55)';
+    ctx.shadowBlur = 16;
+
+    // 引信底座与火线
+    ctx.fillStyle = '#555';
+    ctx.fillRect(-8, -b.r - 8, 16, 12);
+    ctx.beginPath();
+    ctx.moveTo(0, -b.r - 8);
+    ctx.quadraticCurveTo(12, -b.r - 22, 22, -b.r - 16);
+    ctx.strokeStyle = '#d4a373';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // 温和的小火星（慢呼吸不刺眼）
+    const glow = 0.5 + 0.5 * Math.sin(Date.now() * 0.004);
+    ctx.beginPath();
+    ctx.arc(22, -b.r - 16, 5.5 + glow * 1.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff9f1c';
+    ctx.fill();
+
+    // 黑铁炸弹球体
+    const grad = ctx.createRadialGradient(-b.r * 0.3, -b.r * 0.3, b.r * 0.1, 0, 0, b.r);
+    grad.addColorStop(0, '#595968');
+    grad.addColorStop(0.55, '#252530');
+    grad.addColorStop(1, '#0d0d14');
+
+    ctx.beginPath();
+    ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#e63946';
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.ellipse(-b.r * 0.32, -b.r * 0.32, b.r * 0.2, b.r * 0.1, -0.6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.26)';
+    ctx.fill();
+
+    ctx.font = `900 ${Math.round(b.r * 0.42)}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ff7575';
+    ctx.fillText('💣 别切', 0, 2);
+
+    ctx.restore();
+  }
+
   function drawWatermelon(m) {
     ctx.save();
     ctx.translate(m.x, m.y);
-    ctx.rotate(m.rot);
 
-    ctx.shadowColor = 'rgba(0,0,0,0.45)';
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 6;
+    ctx.shadowColor = 'rgba(0,0,0,0.42)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
 
     const grad = ctx.createRadialGradient(-m.r * 0.3, -m.r * 0.3, m.r * 0.1, 0, 0, m.r);
     if (m.golden) {
@@ -1545,35 +2229,33 @@
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
     ctx.fill();
 
-    ctx.rotate(-m.rot);
     drawSingleLineLabel(m);
-
     ctx.restore();
   }
 
   function drawSingleLineLabel(m) {
     const text = m.text;
-    let fontSize = text.length <= 4 ? 36 : (text.length <= 8 ? 30 : 26);
+    let fontSize = text.length <= 4 ? 32 : (text.length <= 8 ? 27 : 23);
 
-    const maxBoxW = Math.min(W * 0.305, 440);
-    const padX = 30;
+    const maxBoxW = Math.min(W * 0.28, 390);
+    const padX = 26;
 
     ctx.font = `900 ${fontSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
     let textW = ctx.measureText(text).width;
 
-    while (textW + padX > maxBoxW && fontSize > 15) {
+    while (textW + padX > maxBoxW && fontSize > 14) {
       fontSize -= 1;
       ctx.font = `900 ${fontSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
       textW = ctx.measureText(text).width;
     }
 
-    const boxW = Math.max(m.r * 1.5, textW + padX);
+    const boxW = Math.max(m.r * 1.45, textW + padX);
     const boxH = fontSize * 1.45 + 12;
 
     m.boxW = boxW;
     m.boxH = boxH;
 
-    ctx.fillStyle = m.golden ? 'rgba(255, 250, 215, 0.97)' : 'rgba(255, 249, 236, 0.96)';
+    ctx.fillStyle = m.golden ? 'rgba(255, 250, 215, 0.98)' : 'rgba(255, 249, 236, 0.97)';
     ctx.strokeStyle = m.golden ? '#f77f00' : '#d62828';
     ctx.lineWidth = 3.5;
 
@@ -1605,18 +2287,19 @@
     ctx.save();
     ctx.globalAlpha = h.alpha;
     ctx.translate(h.x, h.y);
-    ctx.rotate(h.rot);
+    ctx.rotate(h.sliceAngle + h.rot);
+
+    const startA = h.side === -1 ? Math.PI : 0;
+    const endA = h.side === -1 ? Math.PI * 2 : Math.PI;
 
     ctx.beginPath();
-    if (h.side === -1) ctx.arc(0, 0, h.r, Math.PI * 0.5, Math.PI * 1.5);
-    else ctx.arc(0, 0, h.r, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.arc(0, 0, h.r, startA, endA);
     ctx.closePath();
     ctx.fillStyle = h.golden ? '#ffd166' : '#2d6a4f';
     ctx.fill();
 
     ctx.beginPath();
-    if (h.side === -1) ctx.arc(0, 0, h.r * 0.84, Math.PI * 0.5, Math.PI * 1.5);
-    else ctx.arc(0, 0, h.r * 0.84, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.arc(0, 0, h.r * 0.84, startA, endA);
     ctx.closePath();
     ctx.fillStyle = h.golden ? '#ffe566' : '#e63946';
     ctx.fill();
@@ -1624,7 +2307,7 @@
     ctx.fillStyle = '#1d1e2c';
     for (let i = -2; i <= 2; i++) {
       ctx.beginPath();
-      ctx.ellipse(h.side * h.r * 0.38, i * h.r * 0.2, 4, 2.2, 0.3 * h.side, 0, Math.PI * 2);
+      ctx.ellipse(i * h.r * 0.2, h.side * h.r * 0.38, 4, 2.2, 0.3 * h.side, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -1642,7 +2325,7 @@
     for (const hand of state.detectedHands) {
       const pts = hand.points;
       ctx.save();
-      ctx.strokeStyle = hand.slashing ? 'rgba(0, 245, 212, 0.85)' : 'rgba(255, 255, 255, 0.45)';
+      ctx.strokeStyle = hand.slashing ? 'rgba(0, 245, 212, 0.9)' : 'rgba(255, 255, 255, 0.55)';
       ctx.lineWidth = hand.slashing ? 3.5 : 2;
       for (const [a, b] of HAND_BONES) {
         ctx.beginPath();
@@ -1651,17 +2334,19 @@
         ctx.stroke();
       }
 
-      ctx.beginPath();
-      ctx.arc(hand.tip.x, hand.tip.y, hand.slashing ? 14 : 9, 0, Math.PI * 2);
-      ctx.fillStyle = hand.slashing ? 'rgba(0, 245, 212, 0.9)' : 'rgba(255, 255, 255, 0.65)';
-      ctx.shadowColor = hand.slashing ? '#00f5d4' : '#fff';
-      ctx.shadowBlur = hand.slashing ? 18 : 6;
-      ctx.fill();
+      for (const tipPt of [hand.tip, hand.mid]) {
+        ctx.beginPath();
+        ctx.arc(tipPt.x, tipPt.y, hand.slashing ? 12 : 7, 0, Math.PI * 2);
+        ctx.fillStyle = hand.slashing ? 'rgba(0, 245, 212, 0.92)' : 'rgba(255, 255, 255, 0.72)';
+        ctx.shadowColor = hand.slashing ? '#00f5d4' : '#fff';
+        ctx.shadowBlur = hand.slashing ? 18 : 6;
+        ctx.fill();
+      }
       ctx.restore();
     }
   }
 
-  function drawTrail(trailArr) {
+  function drawTrail(trailArr, dtScale) {
     if (trailArr.length > 1) {
       ctx.save();
       ctx.lineCap = 'round';
@@ -1683,79 +2368,158 @@
       ctx.restore();
     }
     for (let i = trailArr.length - 1; i >= 0; i--) {
-      trailArr[i].life -= 0.095;
+      trailArr[i].life -= 0.095 * dtScale;
       if (trailArr[i].life <= 0) trailArr.splice(i, 1);
     }
   }
 
   /**
    * ==========================================
-   * 10. 主游戏循环
+   * 11. 主游戏循环（高精度 dt 物理与定格控制）
    * ==========================================
    */
-  function loop() {
+  function updateHoverEntity(obj, dtSec, dtScale) {
+    if (obj.spawnGuard > 0) obj.spawnGuard = Math.max(0, obj.spawnGuard - dtSec);
+
+    if (obj.hoverState === 'RISING') {
+      obj.y += obj.vy * dtScale;
+      obj.vy += obj.grav * dtScale;
+      if (obj.vy >= 0 || obj.y <= obj.targetY) {
+        obj.y = obj.targetY;
+        obj.vy = 0;
+        obj.hoverState = 'FROZEN';
+      }
+    } else if (obj.hoverState === 'FROZEN') {
+      // 完全静止在空中，不晃不闪，方便清晰读题与切割
+      if (obj.freezeRemaining !== Infinity) {
+        obj.freezeRemaining -= dtSec;
+        if (obj.freezeRemaining <= 0) {
+          obj.hoverState = 'FALLING';
+          obj.vy = 0.6;
+        }
+      }
+    } else {
+      obj.y += obj.vy * dtScale;
+      obj.vy += obj.grav * dtScale;
+    }
+  }
+
+  function loop(now) {
     if (!state.running) return;
+    if (!now) now = performance.now();
+    const dtSec = Math.min(0.05, Math.max(0.001, (now - state.lastFrameTime) / 1000));
+    state.lastFrameTime = now;
+    const dtScale = dtSec * 60;
+
     ctx.clearRect(0, 0, W, H);
 
+    // 1. 最底层：只把清晰未模糊的手部区域抠像绘制到画布上
     if (state.camStream) {
       processHandFrame();
+      drawUnblurredHandsVideo();
+    }
+
+    ctx.save();
+    if (state.shakeTimer > 0) {
+      state.shakeTimer = Math.max(0, state.shakeTimer - dtSec);
+      const mag = state.shakeTimer * 35;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
     }
 
     if (state.phase === 'PRE_LAUNCH') {
-      state.phaseTimer--;
+      state.phaseTimer -= dtSec;
       if (state.phaseTimer <= 0) launchMelons();
     } else if (state.phase === 'ROUND_END') {
-      state.phaseTimer--;
+      state.phaseTimer -= dtSec;
       if (state.phaseTimer <= 0) loadNextQuestion();
     }
 
+    // 更新并绘制炸弹
+    for (let b of state.bombs) {
+      if (b.sliced) continue;
+      updateHoverEntity(b, dtSec, dtScale);
+      if (b.y < H + b.r + 90) drawBomb(b);
+    }
+
+    // 更新并绘制西瓜
     let activeMelons = 0;
+    let maxFreezeLeft = -1;
+    let anyFrozen = false;
+
     for (let m of state.melons) {
       if (m.sliced) continue;
-      if (m.spawnGuard > 0) m.spawnGuard--;
+      updateHoverEntity(m, dtSec, dtScale);
 
-      let timeScale = 1.0;
-      if (state.phase === 'FLYING' && Math.abs(m.vy) < 2.5) {
-        timeScale = 0.56;
+      if (m.hoverState === 'FROZEN') {
+        anyFrozen = true;
+        if (m.freezeRemaining === Infinity) maxFreezeLeft = Infinity;
+        else if (maxFreezeLeft !== Infinity) maxFreezeLeft = Math.max(maxFreezeLeft, m.freezeRemaining);
       }
-
-      m.x += m.vx * timeScale;
-      m.y += m.vy * timeScale;
-      m.vy += m.grav * timeScale;
-      m.rot += m.vRot * timeScale;
-
-      const margin = Math.max(m.r + 12, (m.boxW || m.r * 2) / 2 + 10);
-      if (m.x < margin) { m.x = margin; m.vx = Math.abs(m.vx); }
-      if (m.x > W - margin) { m.x = W - margin; m.vx = -Math.abs(m.vx); }
 
       drawWatermelon(m);
       if (m.y < H + m.r + 70) activeMelons++;
     }
 
+    // 更新顶部温和提示（显示剩余定格时间）
+    if (state.phase === 'FLYING') {
+      const bombWarn = state.bombs.some(b => !b.sliced) ? '（避开💣炸弹！）' : '';
+      if (anyFrozen) {
+        if (maxFreezeLeft === Infinity) {
+          setHintText(`🧊 西瓜已永久定格 · 看准横切或竖切${bombWarn}`);
+        } else {
+          setHintText(`⏳ 空中定格中（剩余 ${Math.ceil(maxFreezeLeft)} 秒）· 看准再切${bombWarn}`);
+        }
+      } else {
+        setHintText(`🍉 西瓜移动中 · 横切/竖切正确答案${bombWarn}`);
+      }
+    }
+
     if (state.phase === 'FLYING' && activeMelons === 0) {
       state.combo = 0;
       updateHUD();
-      addFloatText(W / 2, H * 0.45, '🍉 没切到，再来一次！', '#ffd166', 28);
+      addFloatText(W / 2, H * 0.45, '🍉 超时未切，再来一次！', '#ffd166', 28);
       launchMelons();
     }
 
+    // 绘制裂开的半块西瓜
     for (let i = state.halves.length - 1; i >= 0; i--) {
       const h = state.halves[i];
-      h.x += h.vx;
-      h.y += h.vy;
-      h.vy += h.grav;
-      h.rot += h.vRot;
-      h.alpha -= 0.015;
+      h.x += h.vx * dtScale;
+      h.y += h.vy * dtScale;
+      h.vy += h.grav * dtScale;
+      h.rot += h.vRot * dtScale;
+      h.alpha -= 0.015 * dtScale;
       drawMelonHalf(h);
       if (h.alpha <= 0 || h.y > H + 120) state.halves.splice(i, 1);
     }
 
+    // 绘制切开瞬间的刀光闪线
+    for (let i = state.slashFlashes.length - 1; i >= 0; i--) {
+      const sf = state.slashFlashes[i];
+      sf.life -= 0.08 * dtScale;
+      if (sf.life <= 0) { state.slashFlashes.splice(i, 1); continue; }
+      ctx.save();
+      ctx.translate(sf.x, sf.y);
+      ctx.rotate(sf.angle);
+      ctx.globalAlpha = sf.life;
+      ctx.strokeStyle = sf.color;
+      ctx.lineWidth = 6 * sf.life;
+      ctx.shadowColor = sf.color;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.moveTo(-sf.len / 2, 0);
+      ctx.lineTo(sf.len / 2, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 果汁/爆炸粒子
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const p = state.particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += p.grav;
-      p.life -= 0.025;
+      p.x += p.vx * dtScale;
+      p.y += p.vy * dtScale;
+      p.vy += p.grav * dtScale;
+      p.life -= 0.025 * dtScale;
       if (p.life <= 0) { state.particles.splice(i, 1); continue; }
       ctx.save();
       ctx.globalAlpha = p.life;
@@ -1767,14 +2531,15 @@
     }
 
     drawDetectedHands();
-    drawTrail(state.handTrails[0]);
-    drawTrail(state.handTrails[1]);
-    drawTrail(state.mouseTrail);
+    drawTrail(state.handTrails[0], dtScale);
+    drawTrail(state.handTrails[1], dtScale);
+    drawTrail(state.mouseTrail, dtScale);
 
+    // 飘字反馈
     for (let i = state.floatTexts.length - 1; i >= 0; i--) {
       const ft = state.floatTexts[i];
-      ft.y += ft.vy;
-      ft.life -= 0.018;
+      ft.y += ft.vy * dtScale;
+      ft.life -= 0.018 * dtScale;
       if (ft.life <= 0) { state.floatTexts.splice(i, 1); continue; }
       ctx.save();
       ctx.globalAlpha = ft.life;
@@ -1788,6 +2553,7 @@
       ctx.restore();
     }
 
+    ctx.restore();
     requestAnimationFrame(loop);
   }
 })();
